@@ -40,7 +40,7 @@ DOCS_UPGRADE="${DOCS_V2}/upgrading/upgrading-from-v1"
 if [[ -f $0 && $0 == *.sh ]]; then
     SELF="sudo $0"
 else
-    SELF="sudo bash -c \"\$(curl -fsSL https://raw.githubusercontent.com/${PTEROKIT_REPO}/main/pterokit.sh)\" pterokit"
+    SELF="sudo bash -c \"\$(curl -fsSL https://pterokit.cc)\" pterokit"
 fi
 
 # ----------------------------------------------------------------------------

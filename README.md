@@ -27,22 +27,25 @@
 One line, opens the menu:
 
 ```bash
-sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/sluhtie/PteroKit/main/pterokit.sh)"
+sudo bash -c "$(curl -fsSL https://pterokit.cc)"
 ```
 
 Commands and options work the same way, after a `pterokit` placeholder:
 
 ```bash
-sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/sluhtie/PteroKit/main/pterokit.sh)" pterokit install all --domain panel.example.com --ssl
+sudo bash -c "$(curl -fsSL https://pterokit.cc)" pterokit install all --domain panel.example.com --ssl
 ```
 
 Prefer to keep the script (recommended for updates and rollbacks later)?
 
 ```bash
-curl -fsSLo pterokit.sh https://raw.githubusercontent.com/sluhtie/PteroKit/main/pterokit.sh
+curl -fsSLo pterokit.sh https://pterokit.cc
 chmod +x pterokit.sh
 sudo ./pterokit.sh
 ```
+
+`pterokit.cc` redirects to the script on GitHub, the same file as
+`https://raw.githubusercontent.com/sluhtie/PteroKit/main/pterokit.sh`. You can use that URL instead.
 
 Without arguments PteroKit shows what is installed and opens a menu:
 
