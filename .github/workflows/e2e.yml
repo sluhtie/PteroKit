@@ -1,0 +1,73 @@
+name: E2E
+
+# Installs, updates, upgrades and rolls back real Pterodactyl releases on every
+# supported system. Runs on PRs that touch the script, weekly (to catch new
+# upstream releases), and by hand.
+on:
+  pull_request:
+    paths: [pterokit.sh, tests/**, .github/workflows/e2e.yml]
+  push:
+    branches: [main]
+    paths: [pterokit.sh, tests/**, .github/workflows/e2e.yml]
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  container:
+    name: ${{ matrix.scenario }} · ${{ matrix.image }} · ${{ matrix.web }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container:
+      image: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: 'ubuntu:22.04', scenario: fresh,   web: nginx }
+          - { image: 'ubuntu:22.04', scenario: upgrade, web: nginx }
+          - { image: 'ubuntu:24.04', scenario: fresh,   web: apache }
+          - { image: 'ubuntu:24.04', scenario: upgrade, web: nginx }
+          - { image: 'ubuntu:26.04', scenario: fresh,   web: nginx }
+          - { image: 'ubuntu:26.04', scenario: upgrade, web: nginx }
+          - { image: 'debian:12',    scenario: fresh,   web: nginx }
+          - { image: 'debian:12',    scenario: upgrade, web: apache }
+          - { image: 'debian:13',    scenario: fresh,   web: caddy }
+          - { image: 'debian:13',    scenario: upgrade, web: nginx }
+    steps:
+      - name: Base packages
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y curl ca-certificates procps git
+      - uses: actions/checkout@v4
+      - name: systemctl stub (containers have no systemd)
+        run: install -m 755 tests/systemctl-stub.sh /usr/local/bin/systemctl
+      - name: Run scenario
+        run: bash tests/e2e.sh ${{ matrix.scenario }} ${{ matrix.web }}
+      - name: PteroKit logs
+        if: always()
+        run: tail -n 200 /var/log/pterokit/*.log || true
+
+  host:
+    name: all · ubuntu-24.04 runner (systemd + Docker + Wings)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove the runner's preinstalled MySQL
+        run: |
+          sudo systemctl stop mysql || true
+          sudo DEBIAN_FRONTEND=noninteractive apt-get purge -y 'mysql-*' || true
+          sudo rm -rf /var/lib/mysql /etc/mysql
+      - name: Run scenario
+        run: sudo bash tests/e2e.sh all nginx
+      - name: PteroKit logs
+        if: always()
+        run: sudo sh -c 'tail -n 200 /var/log/pterokit/*.log' || true

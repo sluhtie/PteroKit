@@ -3,6 +3,14 @@
 All notable changes to PteroKit. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- End-to-end tests in CI on Ubuntu 22.04/24.04/26.04 and Debian 12/13 with NGINX, Apache and Caddy, plus Panel and
+  Wings on a runner with systemd and Docker. Runs weekly to catch upstream changes.
+- Release workflow with checksums, Lint workflow with docs link check, Dependabot for Actions.
+- `scripts/configure-repo.sh` and `docs/maintaining.md` for repository setup and releases; social preview image.
+
 ## [2.0.0] - 2026-12-14
 
 `ptero-upgrade.sh` becomes **PteroKit** (`pterokit.sh`): one script for installing, updating and upgrading.

@@ -3,7 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/sluhtie/ptero-update-script/actions/workflows/shellcheck.yml"><img alt="ShellCheck" src="https://github.com/sluhtie/ptero-update-script/actions/workflows/shellcheck.yml/badge.svg"></a>
+  <a href="https://github.com/sluhtie/ptero-update-script/actions/workflows/lint.yml"><img alt="Lint" src="https://github.com/sluhtie/ptero-update-script/actions/workflows/lint.yml/badge.svg"></a>
+  <a href="https://github.com/sluhtie/ptero-update-script/actions/workflows/e2e.yml"><img alt="E2E tests" src="https://github.com/sluhtie/ptero-update-script/actions/workflows/e2e.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-6366f1"></a>
   <img alt="Pterodactyl 1.x and 2.x" src="https://img.shields.io/badge/Pterodactyl-1.x%20%7C%202.x-22d3ee">
   <img alt="Ubuntu and Debian" src="https://img.shields.io/badge/Ubuntu%2022.04%20%7C%2024.04%20%7C%2026.04-Debian%2012%20%7C%2013-334155">
