@@ -46,7 +46,7 @@ jobs:
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y curl ca-certificates procps git
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: systemctl stub (containers have no systemd)
         run: install -m 755 tests/systemctl-stub.sh /usr/local/bin/systemctl
       - name: Run scenario
@@ -60,7 +60,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Remove the runner's preinstalled MySQL
         run: |
           sudo systemctl stop mysql || true
