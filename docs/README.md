@@ -1,0 +1,45 @@
+<p align="center"><img src="../assets/logo.svg" alt="PteroKit logo" width="96"></p>
+
+# PteroKit documentation
+
+PteroKit is a single Bash script that installs, updates and upgrades [Pterodactyl](https://pterodactyl.io)
+Panel and Wings on Ubuntu and Debian. Every step follows the official documentation at
+[docs.pterodactyl.io](https://docs.pterodactyl.io).
+
+| Guide | Read it when you want to |
+|---|---|
+| [Installation](installation.md) | set up a new Panel, a new Wings node, or both on one machine |
+| [Updating](updating.md) | move to the newest release of your major version (1.x or 2.x), or update Wings |
+| [Upgrading from 1.x to 2.x](upgrading.md) | move an existing 1.x Panel to 2.x |
+| [Backup and rollback](backup-and-rollback.md) | take a backup, or go back after an update or upgrade |
+| [How it works](how-it-works.md) | understand each step and the safety nets |
+| [Options reference](options.md) | look up a command or flag |
+| [Troubleshooting](troubleshooting.md) | fix a failed run |
+
+## Getting PteroKit
+
+```bash
+curl -fsSLo pterokit.sh https://raw.githubusercontent.com/sluhtie/ptero-update-script/main/pterokit.sh
+chmod +x pterokit.sh
+sudo ./pterokit.sh --help
+```
+
+To read the script before running it (recommended for anything that runs as root):
+
+```bash
+less pterokit.sh
+```
+
+You can also pin a version by downloading from a tag instead of `main`, for example
+`https://raw.githubusercontent.com/sluhtie/ptero-update-script/v2.0.0/pterokit.sh`.
+
+## Where things go
+
+| Path | What |
+|---|---|
+| `/var/www/pterodactyl` | Panel (change with `--dir`) |
+| `/var/backups/pterokit/<kind>-<timestamp>/` | Backups (change with `--backup-dir`) |
+| `/var/log/pterokit/` | One log file per run |
+| `/root/pterokit-credentials.txt` | Passwords created by `install panel` (root only) |
+| `/etc/pterodactyl/config.yml` | Wings configuration |
+| `/usr/local/bin/wings` | Wings binary |

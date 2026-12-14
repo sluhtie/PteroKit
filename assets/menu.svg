@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="620" viewBox="0 0 880 620" role="img" aria-labelledby="t">
+  <title id="t">PteroKit interactive menu in a terminal</title>
+  <rect width="880" height="620" rx="14" fill="#0b1020"/>
+  <rect width="880" height="40" rx="14" fill="#1e293b"/>
+  <rect y="26" width="880" height="14" fill="#1e293b"/>
+  <circle cx="24" cy="20" r="7" fill="#f87171"/><circle cx="46" cy="20" r="7" fill="#fbbf24"/><circle cx="68" cy="20" r="7" fill="#34d399"/>
+  <text x="440" y="25" text-anchor="middle" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="14" fill="#94a3b8">root@panel: ~</text>
+  <g font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="15" fill="#e2e8f0" xml:space="preserve" style="white-space:pre;font-variant-ligatures:none">
+    <text x="24" y="72"><tspan fill="#34d399">root@panel</tspan>:<tspan fill="#60a5fa">~</tspan># sudo ./pterokit.sh</text>
+    <text x="24" y="100" fill="#22d3ee">   ____  _            _  __ _ _</text>
+    <text x="24" y="118" fill="#22d3ee">  |  _ \| |_ ___ _ __| |/ /(_) |_</text>
+    <text x="24" y="136" fill="#38bdf8">  | |_) | __/ _ \ '__| ' / | | __|</text>
+    <text x="24" y="154" fill="#818cf8">  |  __/| ||  __/ |  | . \ | | |_</text>
+    <text x="24" y="172" fill="#818cf8">  |_|    \__\___|_|  |_|\_\|_|\__|</text>
+    <text x="24" y="198"><tspan font-weight="700">  PteroKit v2.0.0</tspan>  <tspan fill="#64748b">install · update · upgrade Pterodactyl</tspan></text>
+    <text x="24" y="232" font-weight="700">==&gt; Status</text>
+    <text x="24" y="254">  System         Ubuntu 24.04.3 LTS</text>
+    <text x="24" y="274">  Panel          1.15.3 in /var/www/pterodactyl  <tspan fill="#22d3ee">(2.x available: pterokit upgrade)</tspan></text>
+    <text x="24" y="294">  Queue worker   pteroq: running</text>
+    <text x="24" y="314">  Wings          1.13.4 (active)  <tspan fill="#fbbf24">(update: v1.13.6)</tspan></text>
+    <text x="24" y="348" font-weight="700">  What do you want to do?</text>
+    <text x="24" y="376">   <tspan font-weight="700">1)</tspan> Install Panel</text>
+    <text x="24" y="396">   <tspan font-weight="700">2)</tspan> Install Wings</text>
+    <text x="24" y="416">   <tspan font-weight="700">3)</tspan> Install Panel + Wings (single machine)</text>
+    <text x="24" y="436">   <tspan font-weight="700">4)</tspan> Update Panel (within 1.x or 2.x)</text>
+    <text x="24" y="456">   <tspan font-weight="700">5)</tspan> Update Wings</text>
+    <text x="24" y="476">   <tspan font-weight="700" fill="#a78bfa">6)</tspan> <tspan fill="#c4b5fd">Upgrade Panel 1.x -&gt; 2.x</tspan></text>
+    <text x="24" y="496">   <tspan font-weight="700">7)</tspan> Back up the Panel</text>
+    <text x="24" y="516">   <tspan font-weight="700">8)</tspan> Restore a backup / roll back</text>
+    <text x="24" y="536">   <tspan font-weight="700">0)</tspan> Exit</text>
+    <text x="24" y="574">  Choice: <tspan fill="#a78bfa">6</tspan><tspan fill="#e2e8f0">▌</tspan></text>
+  </g>
+</svg>

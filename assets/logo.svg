@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="t">
+  <title id="t">PteroKit logo</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <!-- hexagon body -->
+  <path d="M128 12 L228 70 L228 186 L128 244 L28 186 L28 70 Z" fill="url(#bg)"/>
+  <path d="M128 12 L228 70 L228 186 L128 244 L28 186 L28 70 Z" fill="none" stroke="#0f172a" stroke-opacity="0.15" stroke-width="4"/>
+  <!-- stylised wing made of three feathers, rising to the upper right -->
+  <path d="M62 170 C 92 150, 128 112, 190 70 C 168 112, 140 140, 104 166 Z" fill="url(#wing)"/>
+  <path d="M74 186 C 108 172, 140 150, 182 122 C 166 152, 140 170, 110 184 Z" fill="#ffffff" fill-opacity="0.7"/>
+  <path d="M90 200 C 118 194, 146 182, 172 166 C 160 186, 140 198, 118 204 Z" fill="#ffffff" fill-opacity="0.5"/>
+  <!-- upgrade arrow tip -->
+  <path d="M190 70 L196 104 L172 84 Z" fill="#ffffff"/>
+</svg>
