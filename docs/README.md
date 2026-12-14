@@ -22,18 +22,25 @@ Panel and Wings on Ubuntu and Debian. Every step follows the official documentat
 The quickest way runs the newest version straight from GitHub:
 
 ```bash
-sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/sluhtie/PteroKit/main/pterokit.sh)"
+sudo bash -c "$(curl -fsSL https://pterokit.cc)"
 # with a command: ... pterokit <command> [options], for example
-sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/sluhtie/PteroKit/main/pterokit.sh)" pterokit status
+sudo bash -c "$(curl -fsSL https://pterokit.cc)" pterokit status
 ```
 
 The whole script is downloaded before it starts, so a broken connection cannot run half of it. `pterokit` only
 fills the slot `bash -c` uses as the script name.
 
+`https://pterokit.cc` redirects curl and wget to `https://raw.githubusercontent.com/sluhtie/PteroKit/main/pterokit.sh`, which is the same file;
+in a browser it opens the GitHub repository. If the domain is not reachable, use the GitHub URL directly:
+
+```bash
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/sluhtie/PteroKit/main/pterokit.sh)"
+```
+
 To keep a copy on the server (handy for updates and rollbacks):
 
 ```bash
-curl -fsSLo pterokit.sh https://raw.githubusercontent.com/sluhtie/PteroKit/main/pterokit.sh
+curl -fsSLo pterokit.sh https://pterokit.cc
 chmod +x pterokit.sh
 sudo ./pterokit.sh --help
 ```
