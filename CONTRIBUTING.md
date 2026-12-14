@@ -16,7 +16,7 @@ Open an [issue](https://github.com/sluhtie/PteroKit/issues/new/choose) and inclu
 2. Follow the official docs at [docs.pterodactyl.io](https://docs.pterodactyl.io). Link the page your change is based on.
 3. Never regenerate `APP_KEY` on an existing panel, and take a backup before changing a working installation.
 4. Every prompt needs a flag, so `--yes` runs stay possible.
-5. Script output is English. Docs are English; the README also has a German section.
+5. Script output is English. Docs and the README are English.
 6. Run the checks before pushing:
 
    ```bash

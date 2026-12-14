@@ -16,17 +16,27 @@
 </p>
 
 <p align="center">
-  <a href="#english">English</a> ·
-  <a href="#deutsch">Deutsch</a> ·
   <a href="docs/README.md">Documentation</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 ---
 
-## English
+## Quick start
 
-### Quick start
+One line, opens the menu:
+
+```bash
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/sluhtie/PteroKit/main/pterokit.sh)"
+```
+
+Commands and options work the same way, after a `pterokit` placeholder:
+
+```bash
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/sluhtie/PteroKit/main/pterokit.sh)" pterokit install all --domain panel.example.com --ssl
+```
+
+Prefer to keep the script (recommended for updates and rollbacks later)?
 
 ```bash
 curl -fsSLo pterokit.sh https://raw.githubusercontent.com/sluhtie/PteroKit/main/pterokit.sh
@@ -38,7 +48,7 @@ Without arguments PteroKit shows what is installed and opens a menu:
 
 <p align="center"><img src="assets/menu.svg" alt="PteroKit menu" width="680"></p>
 
-### What it does
+## What it does
 
 | | Command | What happens |
 |---|---|---|
@@ -55,7 +65,7 @@ Without arguments PteroKit shows what is installed and opens a menu:
 Every command that changes something shows a plan first and asks before it starts. `--yes` makes it non-interactive,
 `--check` only runs the checks. Everything is logged to `/var/log/pterokit/`.
 
-### Examples
+## Examples
 
 ```bash
 # New 2.x panel with HTTPS on NGINX
@@ -81,7 +91,16 @@ sudo ./pterokit.sh rollback /var/backups/pterokit/upgrade-20261214-210000
 
 The full list of options is in [docs/options.md](docs/options.md) and in `./pterokit.sh --help`.
 
-### Documentation
+## Before upgrading to 2.x
+
+- **Update your billing module (e.g. WHMCS) first.** 2.0 removes the nest endpoints of the Application API.
+- **Themes, addons and code changes are not carried over.** Only `.env` is copied.
+  Rebuild them as a [theme](https://docs.pterodactyl.io/v2/guides/customization/themes) or an
+  [extension](https://docs.pterodactyl.io/v2/extensions) for 2.x.
+- Nests become **tags**. Check the tags under *Admin → Eggs* afterwards.
+- **Back up your `APP_KEY`** (`grep APP_KEY /var/www/pterodactyl/.env`) somewhere else.
+
+## Documentation
 
 - [Installation](docs/installation.md): Panel, Wings, both, SSL, unattended installs
 - [Updating](docs/updating.md): Panel within 1.x/2.x, Wings
@@ -91,78 +110,11 @@ The full list of options is in [docs/options.md](docs/options.md) and in `./pter
 - [Options reference](docs/options.md)
 - [Troubleshooting](docs/troubleshooting.md)
 
-### Supported systems
+## Supported systems
 
 Ubuntu 22.04, 24.04, 26.04 and Debian 12, 13 (the systems the Pterodactyl docs support), amd64 and arm64.
 PteroKit installs PHP 8.3 or 8.4 from the repositories the official docs use.
 Docker installs of the Panel are out of scope.
-
----
-
-## Deutsch
-
-### Schnellstart
-
-```bash
-curl -fsSLo pterokit.sh https://raw.githubusercontent.com/sluhtie/PteroKit/main/pterokit.sh
-chmod +x pterokit.sh
-sudo ./pterokit.sh
-```
-
-Ohne Argumente zeigt PteroKit an, was installiert ist, und öffnet ein Menü.
-
-### Was PteroKit kann
-
-| Befehl | Was passiert |
-|---|---|
-| `install panel` | Installiert das Panel (standardmäßig 2.x, auf Wunsch 1.x) mit PHP, MariaDB, Redis, NGINX/Apache/Caddy, optional Let's Encrypt, Datenbank, Admin-User, Queue-Worker und Cron. |
-| `install wings` | Installiert Docker und Wings samt systemd-Service und richtet Wings mit dem Auto-Deploy-Token ein. |
-| `install all` | Panel und Wings auf einem Server. Legt Location, Node und Allocations im Panel an und schreibt die `config.yml` für Wings. |
-| `update panel` | Aktualisiert innerhalb der Hauptversion (1.x → neueste 1.x, 2.x → neueste 2.x), vorher mit Backup. |
-| `update wings` | Tauscht das Wings-Binary und startet neu; startet die neue Version nicht, kommt die alte zurück. |
-| `upgrade` | Upgrade von 1.x auf 2.x nach der [offiziellen Anleitung](https://docs.pterodactyl.io/v2/upgrading/upgrading-from-v1): neues Verzeichnis, Backup, Migration, Tausch, `/assets/`-Block im Webserver. Aktualisiert bei Bedarf vorher ein altes 1.x und danach Wings. |
-| `backup` | Datenbank-Dump, `.env`, Panel-Dateien und Webserver-Konfiguration. |
-| `rollback <ordner>` | Stellt jedes Backup von `update`, `upgrade` oder `backup` wieder her. |
-| `status` | Versionen, Dienste und verfügbare Updates. |
-
-Jeder Befehl, der etwas ändert, zeigt vorher einen Plan und fragt nach. Mit `--yes` läuft alles ohne Rückfragen,
-mit `--check` werden nur die Prüfungen ausgeführt. Alles wird nach `/var/log/pterokit/` geloggt.
-
-### Beispiele
-
-```bash
-# Neues 2.x-Panel mit HTTPS auf NGINX
-sudo ./pterokit.sh install panel --domain panel.example.com --ssl --email du@example.com
-
-# Panel + Wings auf einem Server, komplett ohne Rückfragen
-sudo ./pterokit.sh install all --domain panel.example.com --ssl --email du@example.com \
-     --allocations 25565-25600 --yes
-
-# Wings auf einem eigenen Node mit dem Auto-Deploy-Token aus dem Panel
-sudo ./pterokit.sh install wings --panel-url https://panel.example.com --token ptla_xxx --node 2
-
-# Alles aktualisieren, was auf diesem Server installiert ist
-sudo ./pterokit.sh update
-
-# Upgrade 1.x -> 2.x: erst prüfen, dann ausführen
-sudo ./pterokit.sh upgrade --check
-sudo ./pterokit.sh upgrade --update-1x-first --with-wings
-
-# Zurück zum Stand vor dem Upgrade
-sudo ./pterokit.sh rollback /var/backups/pterokit/upgrade-20261214-210000
-```
-
-### Vor dem Upgrade auf 2.x
-
-- **Billing-Modul (z. B. WHMCS) zuerst aktualisieren.** 2.0 entfernt die Nest-Endpunkte der Application API.
-- **Themes, Addons und eigene Code-Änderungen werden nicht übernommen.** Nur die `.env` wird kopiert.
-  In 2.x baust du so etwas als [Theme](https://docs.pterodactyl.io/v2/guides/customization/themes) oder
-  [Extension](https://docs.pterodactyl.io/v2/extensions) neu.
-- Nests werden zu **Tags**. Prüfe danach unter *Admin → Eggs* die Tags.
-- **Sichere deinen `APP_KEY`** (`grep APP_KEY /var/www/pterodactyl/.env`) an einem anderen Ort.
-
-Die ausführliche Dokumentation ist auf Englisch, damit sie zur Ausgabe des Scripts und zur offiziellen Doku passt:
-[docs/](docs/README.md).
 
 ---
 

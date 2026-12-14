@@ -35,6 +35,14 @@ FALLBACK_WINGS="v1.13.6"
 DOCS_V2="https://docs.pterodactyl.io/v2"
 DOCS_UPGRADE="${DOCS_V2}/upgrading/upgrading-from-v1"
 
+# How to run PteroKit again, for the hints it prints. Started with the one-liner
+# (bash -c "$(curl ...)"), there is no file to point at.
+if [[ -f $0 && $0 == *.sh ]]; then
+    SELF="sudo $0"
+else
+    SELF="sudo bash -c \"\$(curl -fsSL https://raw.githubusercontent.com/${PTEROKIT_REPO}/main/pterokit.sh)\" pterokit"
+fi
+
 # ----------------------------------------------------------------------------
 # Defaults (override with flags, see --help)
 # ----------------------------------------------------------------------------
@@ -423,18 +431,18 @@ on_exit() {
             switch|finish)
                 error "The upgrade stopped after the directories were swapped."
                 error "Check the output above, then either fix the problem or roll back with:"
-                error "  sudo $0 rollback ${BACKUP_DIR}"
+                error "  $SELF rollback ${BACKUP_DIR}"
                 ;;
             update-files)
                 error "The update stopped while the panel files were being replaced. The panel is in maintenance mode."
                 if [[ -n $BACKUP_DIR ]]; then
                     error "Fix the problem and run the update again, or restore the backup with:"
-                    error "  sudo $0 rollback ${BACKUP_DIR}"
+                    error "  $SELF rollback ${BACKUP_DIR}"
                 fi
                 ;;
             install-webserver)
                 error "The panel is installed, but the web server configuration failed. Fix the problem above, then run:"
-                error "  sudo $0 install webserver"
+                error "  $SELF install webserver"
                 ;;
             install-*)
                 error "The installation stopped during '${STAGE#install-}'. Fix the problem above and run the install again."
@@ -461,7 +469,7 @@ remove_new_dir() {
 handle_migration_failure() {
     error "The database migration failed."
     error "If the message above says the database is 'missing ... 1.x migration(s)', nothing"
-    error "was changed: update 1.x first ('$0 update panel'), then start the upgrade again."
+    error "was changed: update 1.x first ('$SELF update panel'), then start the upgrade again."
     if confirm "Restore the database from the backup taken a moment ago (recommended)?" y; then
         restore_database "${BACKUP_DIR}/panel.sql" || error "Database restore failed. Restore it by hand from ${BACKUP_DIR}/panel.sql"
     else
@@ -535,14 +543,14 @@ parse_args() {
             TARGET="${positional[0]:-}"
             case "$TARGET" in
                 panel|wings|all) ;;
-                webserver) [[ $COMMAND == install ]] || die "Use: $0 install webserver" ;;
-                "") if [[ $COMMAND == update ]]; then TARGET="auto"; else die "Usage: $0 install <panel|wings|all>"; fi ;;
+                webserver) [[ $COMMAND == install ]] || die "Use: $SELF install webserver" ;;
+                "") if [[ $COMMAND == update ]]; then TARGET="auto"; else die "Usage: $SELF install <panel|wings|all>"; fi ;;
                 *) die "Unknown target '${TARGET}'. Use panel, wings or all." ;;
             esac
             ;;
         upgrade|status|backup|help) ;;
         rollback) [[ -n $ROLLBACK_DIR ]] || ROLLBACK_DIR="${positional[0]:-}"
-                  [[ -n $ROLLBACK_DIR ]] || die "Usage: $0 rollback <backup-dir>" ;;
+                  [[ -n $ROLLBACK_DIR ]] || die "Usage: $SELF rollback <backup-dir>" ;;
         *) usage >&2; die "Unknown command: ${COMMAND}" ;;
     esac
     [[ $COMMAND == help ]] && { usage; exit 0; }
@@ -1044,7 +1052,7 @@ cmd_backup() {
     create_backup manual
     STAGE="done"
     echo
-    echo "  Restore it later with: sudo $0 rollback ${BACKUP_DIR}"
+    echo "  Restore it later with: $SELF rollback ${BACKUP_DIR}"
 }
 
 # ----------------------------------------------------------------------------
@@ -1855,7 +1863,7 @@ install_panel() {
     check_os
     require_debian_family "Follow ${DOCS_V2}/panel/getting-started by hand."
     if panel_installed; then
-        die "A panel is already installed in ${PANEL_DIR} ($(panel_version "$PANEL_DIR")). Use '$0 update panel' or '$0 upgrade'."
+        die "A panel is already installed in ${PANEL_DIR} ($(panel_version "$PANEL_DIR")). Use '$SELF update panel' or '$SELF upgrade'."
     fi
     gather_panel_install
     resolve_panel_release "$PANEL_MAJOR" "$RELEASE"
@@ -2082,7 +2090,7 @@ install_wings() {
 
     cd /etc/pterodactyl && sudo wings configure --panel-url https://panel.example.com --token ptla_... --node 1
 
-  or re-run:  sudo $0 install wings --panel-url <url> --token <token> --node <id>
+  or re-run:  $SELF install wings --panel-url <url> --token <token> --node <id>
   Then start it: systemctl enable --now wings
 EOF
     fi
@@ -2095,7 +2103,7 @@ install_webserver() {
     section "Web server for the panel"
     check_os
     require_debian_family "Configure your web server by hand: ${DOCS_V2}/panel/webserver-configuration"
-    panel_installed || die "No panel in ${PANEL_DIR}. Install it first: $0 install panel"
+    panel_installed || die "No panel in ${PANEL_DIR}. Install it first: $SELF install panel"
     CURRENT_VERSION="$(panel_version "$PANEL_DIR")"
     [[ $CURRENT_VERSION =~ ^v?1\. ]] && PANEL_MAJOR=1 || PANEL_MAJOR=2
     detect_php
@@ -2190,7 +2198,7 @@ update_panel() {
     major="${BASH_REMATCH[1]}"
     ok "Panel version: ${CURRENT_VERSION}"
     if [[ -n $RELEASE && ! $RELEASE =~ ^v${major}\. ]]; then
-        die "${RELEASE} is not a ${major}.x release. To move from 1.x to 2.x use: $0 upgrade"
+        die "${RELEASE} is not a ${major}.x release. To move from 1.x to 2.x use: $SELF upgrade"
     fi
     resolve_panel_release "$major" "$RELEASE"
     if [[ v${CURRENT_VERSION#v} == "$TARGET_RELEASE" && $FORCE -eq 0 ]]; then
@@ -2248,7 +2256,7 @@ EOF
     pending="$(pending_migrations)"
     [[ ${pending:-0} -eq 0 ]] || warn "${pending} migration(s) are still pending."
     http_check
-    [[ -n $BACKUP_DIR ]] && info "Backup: ${BACKUP_DIR}  (restore with: sudo $0 rollback ${BACKUP_DIR})"
+    [[ -n $BACKUP_DIR ]] && info "Backup: ${BACKUP_DIR}  (restore with: $SELF rollback ${BACKUP_DIR})"
     return 0
 }
 
@@ -2268,7 +2276,7 @@ update_wings() {
     local current tmp bin
     section "Wings update"
     bin="$(wings_bin)"
-    [[ -n $bin ]] || die "Wings is not installed on this machine. Use: $0 install wings"
+    [[ -n $bin ]] || die "Wings is not installed on this machine. Use: $SELF install wings"
     current="$(wings_version)"
     resolve_wings_release
     ok "Wings: ${current:-unknown} installed, ${WINGS_RELEASE} available"
@@ -2300,7 +2308,7 @@ cmd_update() {
         if panel_installed && [[ -n $(wings_bin) ]]; then TARGET="all"
         elif panel_installed; then TARGET="panel"
         elif [[ -n $(wings_bin) ]]; then TARGET="wings"
-        else die "Neither a panel in ${PANEL_DIR} nor Wings was found. Use --dir, or install with: $0 install"
+        else die "Neither a panel in ${PANEL_DIR} nor Wings was found. Use --dir, or install with: $SELF install"
         fi
         info "Updating: ${TARGET}"
     fi
@@ -2323,7 +2331,7 @@ upgrade_preflight() {
     check_tools
     check_panel_dir
     if [[ $CURRENT_VERSION =~ ^v?2\. ]]; then
-        die "This panel already runs ${CURRENT_VERSION}. To get the newest 2.x release use: $0 update panel"
+        die "This panel already runs ${CURRENT_VERSION}. To get the newest 2.x release use: $SELF update panel"
     fi
     if [[ -z $CURRENT_VERSION ]]; then
         warn "Could not read the panel version from config/app.php."
@@ -2358,7 +2366,7 @@ upgrade_preflight() {
             section "Pre-flight checks (continued)"
             ok "Panel is now on ${CURRENT_VERSION}"
         elif [[ $CHECK_ONLY -eq 0 ]]; then
-            die "Update 1.x first: $0 update panel   (or pass --update-1x-first)"
+            die "Update 1.x first: $SELF update panel   (or pass --update-1x-first)"
         fi
     fi
     if [[ ${pending:-0} -gt 0 && $CHECK_ONLY -eq 0 ]]; then
@@ -2489,10 +2497,10 @@ print_upgrade_summary() {
    1. Open the panel and sign in. Check servers, console, files and SFTP.
    2. Review egg tags in Admin -> Eggs (nests were converted to tags).
    3. Keep ${OLD_DIR} and the backup until you are sure everything works.
-   4. Wings on other nodes: 1.13.2+ works with 2.x; update with '$0 update wings' on each node.
+   4. Wings on other nodes: 1.13.2+ works with 2.x; update with '$SELF update wings' on each node.
 
   Something wrong? Roll back to 1.x with:
-    sudo $0 rollback ${BACKUP_DIR}
+    $SELF rollback ${BACKUP_DIR}
 EOF
 }
 
