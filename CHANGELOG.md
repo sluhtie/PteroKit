@@ -10,6 +10,8 @@ versions follow [Semantic Versioning](https://semver.org/).
   GitHub's redirect.
 
 ### Added
+- One-line start: `sudo bash -c "$(curl -fsSL .../pterokit.sh)"`. Hints printed by PteroKit then show that command
+  instead of a file path.
 - End-to-end tests in CI on Ubuntu 22.04/24.04/26.04 and Debian 12/13 with NGINX, Apache and Caddy, plus Panel and
   Wings on a runner with systemd and Docker. Runs weekly to catch upstream changes.
 - Release workflow with checksums, Lint workflow with docs link check, Dependabot for Actions.

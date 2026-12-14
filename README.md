@@ -28,6 +28,20 @@
 
 ### Quick start
 
+One line, opens the menu:
+
+```bash
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/sluhtie/PteroKit/main/pterokit.sh)"
+```
+
+Commands and options work the same way, after a `pterokit` placeholder:
+
+```bash
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/sluhtie/PteroKit/main/pterokit.sh)" pterokit install all --domain panel.example.com --ssl
+```
+
+Prefer to keep the script (recommended for updates and rollbacks later)?
+
 ```bash
 curl -fsSLo pterokit.sh https://raw.githubusercontent.com/sluhtie/PteroKit/main/pterokit.sh
 chmod +x pterokit.sh
@@ -102,6 +116,20 @@ Docker installs of the Panel are out of scope.
 ## Deutsch
 
 ### Schnellstart
+
+Ein Befehl, öffnet das Menü:
+
+```bash
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/sluhtie/PteroKit/main/pterokit.sh)"
+```
+
+Befehle und Optionen gehen genauso, hinter einem Platzhalter `pterokit`:
+
+```bash
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/sluhtie/PteroKit/main/pterokit.sh)" pterokit install all --domain panel.example.com --ssl
+```
+
+Script lieber behalten (empfohlen, z. B. für spätere Updates und Rollbacks)?
 
 ```bash
 curl -fsSLo pterokit.sh https://raw.githubusercontent.com/sluhtie/PteroKit/main/pterokit.sh
