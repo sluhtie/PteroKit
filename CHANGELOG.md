@@ -8,6 +8,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 ### Changed
 - The repository is now `sluhtie/PteroKit` (was `sluhtie/ptero-update-script`). Old links keep working through
   GitHub's redirect.
+- README is English only; the German section was removed. The upgrade checklist from it is now in English.
 
 ### Added
 - One-line start: `sudo bash -c "$(curl -fsSL .../pterokit.sh)"`. Hints printed by PteroKit then show that command
