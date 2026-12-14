@@ -1,0 +1,47 @@
+# Changelog
+
+All notable changes to PteroKit. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+versions follow [Semantic Versioning](https://semver.org/).
+
+## [2.0.0] - 2026-12-14
+
+`ptero-upgrade.sh` becomes **PteroKit** (`pterokit.sh`): one script for installing, updating and upgrading.
+
+### Added
+- Interactive menu with a status overview when started without arguments.
+- `install panel`: full Panel install (2.x by default, 1.x with `--panel-version 1`) with PHP, MariaDB, Redis,
+  NGINX/Apache/Caddy, Let's Encrypt, database, admin user, queue worker and cron, following the official guide.
+- `install wings`: Docker, Wings, systemd service, `wings configure` with an auto-deploy token, standalone
+  certificates for nodes with their own domain.
+- `install all`: Panel and Wings on one machine, including location, node, allocations and `config.yml`.
+- `install webserver`: (re)configure the web server for an installed Panel, e.g. to add HTTPS later.
+- `update panel`: in-place update within 1.x or 2.x with backup, version check of the downloaded archive and rollback.
+- `update wings`: binary swap with automatic restore if the new version does not start.
+- `backup` and a general `rollback` that restores backups of `update`, `upgrade` and `backup`.
+- `status`: installed versions, services and available updates.
+- `upgrade --update-1x-first` updates an old 1.x before upgrading; `--with-wings` updates Wings afterwards.
+- Leaves out NGINX `[::]` listeners on machines without IPv6.
+- Logo, banner, full documentation in `docs/`, issue templates, contributing and security policy.
+
+### Changed
+- Targets Pterodactyl **2.0.0 stable** (released 2026-12-10). Pre-releases are only installed when named with `--release`.
+- Newest releases are looked up per major version (GitHub API, then `git ls-remote`, then built-in fallback);
+  GitHub's "latest" link is never used for the Panel.
+- Backups moved to `/var/backups/pterokit/<kind>-<timestamp>/`, logs to `/var/log/pterokit/`.
+- `ptero-upgrade.sh` is now a small wrapper that runs `pterokit.sh upgrade`.
+
+### Compatibility
+- `rollback` still accepts backups made by `ptero-upgrade.sh` 1.x.
+
+## [1.1.0] - 2026-11-30
+
+- Updated for the 2.0 upgrade guide at v2.0.0-beta.3: `intl` extension, PHP 8.3/8.4, `/assets/` web server block
+  for NGINX, Apache and Caddy, database version check.
+
+## [1.0.0] - 2026-10-28
+
+- First release of `ptero-upgrade.sh`: upgrade a native Panel 1.x to the 2.0 beta with checks, backup and rollback.
+
+[2.0.0]: https://github.com/sluhtie/ptero-update-script/compare/v1.1.0...v2.0.0
+[1.1.0]: https://github.com/sluhtie/ptero-update-script/releases/tag/v1.1.0
+[1.0.0]: https://github.com/sluhtie/ptero-update-script/releases/tag/v1.0.0

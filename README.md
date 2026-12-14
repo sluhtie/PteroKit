@@ -1,182 +1,190 @@
-# ptero-upgrade
+<p align="center">
+  <img src="assets/banner.svg" alt="PteroKit: install, update and upgrade Pterodactyl Panel and Wings" width="100%">
+</p>
 
-Upgrade a native **Pterodactyl Panel 1.x** installation to **Pterodactyl 2.0** with one script.
-It follows the official guide [Upgrading From 1.x](https://docs.pterodactyl.io/v2/upgrading/upgrading-from-v1)
-step by step and adds pre-flight checks, automatic backups, safety prompts and a one-command rollback.
+<p align="center">
+  <a href="https://github.com/sluhtie/ptero-update-script/actions/workflows/shellcheck.yml"><img alt="ShellCheck" src="https://github.com/sluhtie/ptero-update-script/actions/workflows/shellcheck.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-6366f1"></a>
+  <img alt="Pterodactyl 1.x and 2.x" src="https://img.shields.io/badge/Pterodactyl-1.x%20%7C%202.x-22d3ee">
+  <img alt="Ubuntu and Debian" src="https://img.shields.io/badge/Ubuntu%2022.04%20%7C%2024.04%20%7C%2026.04-Debian%2012%20%7C%2013-334155">
+</p>
 
-**[Deutsch](#deutsch)** · **[English](#english)**
+<p align="center">
+  <b>One script for the whole Pterodactyl lifecycle:</b> install the Panel, Wings or both, keep them up to date,
+  and move from 1.x to 2.x with backups and a one-command rollback.
+</p>
 
-> [!WARNING]
-> Pterodactyl 2.0 is an **open beta**. The official guide asks you to try the upgrade on a copy of your
-> panel first ([Testing the Upgrade](https://docs.pterodactyl.io/v2/upgrading/testing-the-upgrade)).
-> This is a community script, not an official Pterodactyl tool. Use it at your own risk.
-
----
-
-## Deutsch
-
-### Was das Script macht
-
-1. **Prüft vorher alles**, ohne etwas zu ändern: root, Betriebssystem, Panel-Version (mind. 1.12.0),
-   PHP-Version (8.3/8.4) und Extensions (u. a. `intl`), Composer 2, Datenbankzugang und -version, offene 1.x-Migrationen,
-   Webserver (NGINX, Apache, Caddy), Queue-Worker (`pteroq`), freier Speicherplatz und welches 2.0-Release es gibt.
-2. **Installiert fehlende Abhängigkeiten** auf Nachfrage: PHP 8.3/8.4 nach der offiziellen
-   [PHP-Upgrade-Anleitung](https://docs.pterodactyl.io/v2/guides/configuration/php-upgrade) und fehlende Extensions.
-3. **Lädt 2.0 in ein neues Verzeichnis** (`/var/www/pterodactyl-2.0`) und installiert die Composer-Abhängigkeiten,
-   *während das alte Panel noch läuft*. Schlägt das fehl, bleibt 1.x unverändert.
-4. **Wartungsmodus an**, Queue-Worker stoppen.
-5. **Backup** nach `/root/ptero-upgrade-<datum>/`: Datenbank-Dump, `.env` (mit deinem `APP_KEY`),
-   komplettes Panel-Verzeichnis als `.tar.gz` und deine Webserver-Konfiguration.
-6. **Datenbank migrieren**. Schlägt die Migration fehl, bietet das Script an, die Datenbank sofort
-   aus dem Backup wiederherzustellen und 1.x wieder online zu bringen.
-7. **Verzeichnisse tauschen**: 1.x wird zu `/var/www/pterodactyl-1.x`, 2.0 wird zu `/var/www/pterodactyl`.
-8. **Webserver anpassen**: fügt den neuen `/assets/`-Block in NGINX bzw. Apache ein
-   (mit Konfig-Test und automatischem Zurücksetzen bei Fehlern). Bei Caddy wird dir der Block angezeigt.
-9. Caches leeren, PHP-FPM und Queue-Worker neu starten, **Wartungsmodus aus**, kurzer HTTP-Check.
-
-Gameserver und Wings laufen die ganze Zeit weiter, nur das Panel ist kurz offline.
-
-### Voraussetzungen
-
-- Native Installation nach der offiziellen 1.x-Anleitung (kein Docker)
-- Ubuntu 22.04 / 24.04 / 26.04 oder Debian 12 / 13 (andere Systeme: nur Warnung, Pakete musst du selbst installieren)
-- Panel **1.12.0 oder neuer** (am besten vorher auf die neueste 1.x aktualisieren)
-- MySQL/MariaDB (getestet von Pterodactyl: MariaDB 10.11/11, MySQL 8/9)
-- root-Rechte
-
-### Vor dem Upgrade beachten
-
-- **Billing-Modul (z. B. WHMCS) zuerst aktualisieren.** 2.0 entfernt die Nest-Endpunkte der Application API
-  (`/api/application/nests/...`).
-- **Themes, Addons und eigene Code-Änderungen werden nicht übernommen.** Nur die `.env` wird kopiert.
-  (Blueprint wird erkannt und es gibt eine Warnung.)
-- Nests werden in 2.0 durch **Tags** ersetzt. Prüfe nach dem Upgrade unter *Admin → Eggs* die Tags.
-
-### Benutzung
-
-```bash
-# Script herunterladen
-curl -fsSLo ptero-upgrade.sh https://raw.githubusercontent.com/sluhtie/ptero-update-script/main/ptero-upgrade.sh
-chmod +x ptero-upgrade.sh
-
-# 1. Nur prüfen, ändert nichts
-sudo ./ptero-upgrade.sh --check
-
-# 2. Upgrade starten
-sudo ./ptero-upgrade.sh
-```
-
-Das Script zeigt dir vor dem Start einen Plan mit allen Warnungen und fragt dann nach einer Bestätigung
-(du musst `UPGRADE` eintippen). Die komplette Ausgabe wird nach `/var/log/ptero-upgrade-<datum>.log` geschrieben.
-
-### Zurück zu 1.x (Rollback)
-
-Am Ende zeigt das Script den passenden Befehl an, z. B.:
-
-```bash
-sudo ./ptero-upgrade.sh --rollback /root/ptero-upgrade-20261028-120000
-```
-
-Das tauscht die Verzeichnisse zurück, stellt die Datenbank und die Webserver-Konfiguration aus dem Backup wieder her
-und startet 1.x. **Achtung:** Alles, was im Panel nach dem Upgrade geändert wurde, geht verloren. Auf 2.0 erstellte
-Server bleiben auf den Wings-Nodes liegen, auf 2.0 geänderte Datenbank-Passwörter musst du neu setzen.
-Nutze **nie** `php artisan migrate:rollback`.
-
-Behalte `/var/www/pterodactyl-1.x` und den Backup-Ordner, bis du sicher bist, dass alles läuft.
-**Sichere die `.env` zusätzlich an einem anderen Ort**: ohne den `APP_KEY` sind Node-Tokens,
-2FA-Secrets und API-Keys nicht mehr lesbar.
+<p align="center">
+  <a href="#english">English</a> ·
+  <a href="#deutsch">Deutsch</a> ·
+  <a href="docs/README.md">Documentation</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
 ---
 
 ## English
 
+### Quick start
+
+```bash
+curl -fsSLo pterokit.sh https://raw.githubusercontent.com/sluhtie/ptero-update-script/main/pterokit.sh
+chmod +x pterokit.sh
+sudo ./pterokit.sh
+```
+
+Without arguments PteroKit shows what is installed and opens a menu:
+
+<p align="center"><img src="assets/menu.svg" alt="PteroKit menu" width="680"></p>
+
 ### What it does
 
-1. **Pre-flight checks** that change nothing: root, OS, panel version (1.12.0+), PHP version (8.3/8.4) and
-   extensions (including `intl`), Composer 2, database access and version, pending 1.x migrations, web server (NGINX, Apache, Caddy),
-   queue worker (`pteroq`), free disk space, and the newest 2.0 release.
-2. **Installs missing dependencies** when you agree: PHP 8.3/8.4 following the official
-   [PHP upgrade guide](https://docs.pterodactyl.io/v2/guides/configuration/php-upgrade), and missing extensions.
-3. **Downloads 2.0 into a new directory** (`/var/www/pterodactyl-2.0`) and runs `composer install`
-   *while 1.x is still online*. If this fails, 1.x is untouched.
-4. **Maintenance mode on**, queue worker stopped.
-5. **Backup** to `/root/ptero-upgrade-<date>/`: database dump, `.env` (holds your `APP_KEY`), the whole panel
-   directory as `.tar.gz`, and your web server config.
-6. **Database migration.** If it fails, the script offers to restore the database from the backup right away
-   and brings 1.x back online.
-7. **Directory swap**: 1.x becomes `/var/www/pterodactyl-1.x`, 2.0 becomes `/var/www/pterodactyl`.
-8. **Web server update**: adds the new `/assets/` block for NGINX or Apache (config test, automatic revert on
-   failure). For Caddy the snippet is printed for you to add.
-9. Clears caches, restarts PHP-FPM and the queue worker, **maintenance mode off**, quick HTTP check.
+| | Command | What happens |
+|---|---|---|
+| 🧩 | `install panel` | Installs the Panel (2.x by default, 1.x on request) with PHP, MariaDB, Redis, NGINX/Apache/Caddy, optional Let's Encrypt, database, admin user, queue worker and cron. |
+| 🪽 | `install wings` | Installs Docker and Wings, the systemd service, and configures it with an auto-deploy token. |
+| 🖥️ | `install all` | Panel and Wings on one machine. Creates the location, node and allocations on the Panel and writes Wings' `config.yml` for you. |
+| 🔄 | `update panel` | Updates within the same major version (1.x → newest 1.x, 2.x → newest 2.x) with a backup first. |
+| 🔄 | `update wings` | Replaces the Wings binary and restarts it; puts the old one back if the new one does not start. |
+| 🚀 | `upgrade` | Upgrades 1.x to 2.x the way the [official guide](https://docs.pterodactyl.io/v2/upgrading/upgrading-from-v1) describes: new directory, backup, migration, swap, web server `/assets/` block. Can update an old 1.x and Wings along the way. |
+| 💾 | `backup` | Database dump, `.env`, panel files and web server config. |
+| ⏪ | `rollback <dir>` | Restores any backup made by `update`, `upgrade` or `backup`. |
+| 📋 | `status` | Versions, services and available updates. |
 
-Game servers and Wings keep running; only the panel is briefly offline.
+Every command that changes something shows a plan first and asks before it starts. `--yes` makes it non-interactive,
+`--check` only runs the checks. Everything is logged to `/var/log/pterokit/`.
 
-### Requirements
-
-- Native install following the official 1.x guide (not Docker)
-- Ubuntu 22.04 / 24.04 / 26.04 or Debian 12 / 13 (other systems get a warning; install packages yourself)
-- Panel **1.12.0 or newer** (ideally update to the latest 1.x first)
-- MySQL/MariaDB (tested by Pterodactyl: MariaDB 10.11/11, MySQL 8/9)
-- root
-
-### Before you upgrade
-
-- **Update your billing module (e.g. WHMCS) first.** 2.0 removes the Application API nest endpoints
-  (`/api/application/nests/...`).
-- **Themes, addons and code changes are not carried over.** Only `.env` is copied. (Blueprint is detected and warned about.)
-- Nests are replaced by **tags** in 2.0. Review your eggs under *Admin → Eggs* afterwards.
-
-### Usage
+### Examples
 
 ```bash
-curl -fsSLo ptero-upgrade.sh https://raw.githubusercontent.com/sluhtie/ptero-update-script/main/ptero-upgrade.sh
-chmod +x ptero-upgrade.sh
+# New 2.x panel with HTTPS on NGINX
+sudo ./pterokit.sh install panel --domain panel.example.com --ssl --email you@example.com
 
-sudo ./ptero-upgrade.sh --check   # dry run, changes nothing
-sudo ./ptero-upgrade.sh           # upgrade
+# Panel and Wings on one server, fully unattended
+sudo ./pterokit.sh install all --domain panel.example.com --ssl --email you@example.com \
+     --allocations 25565-25600 --yes
+
+# Wings on a separate node, using the auto-deploy token from the Panel
+sudo ./pterokit.sh install wings --panel-url https://panel.example.com --token ptla_xxx --node 2
+
+# Update whatever is installed on this machine
+sudo ./pterokit.sh update
+
+# Upgrade 1.x to 2.x: dry run first, then for real
+sudo ./pterokit.sh upgrade --check
+sudo ./pterokit.sh upgrade --update-1x-first --with-wings
+
+# Something wrong? Go back
+sudo ./pterokit.sh rollback /var/backups/pterokit/upgrade-20261214-210000
 ```
 
-You get a plan with all warnings first and have to type `UPGRADE` to start.
-Everything is logged to `/var/log/ptero-upgrade-<date>.log`.
+The full list of options is in [docs/options.md](docs/options.md) and in `./pterokit.sh --help`.
 
-### Rollback
+### Documentation
 
-```bash
-sudo ./ptero-upgrade.sh --rollback /root/ptero-upgrade-<date>
-```
+- [Installation](docs/installation.md): Panel, Wings, both, SSL, unattended installs
+- [Updating](docs/updating.md): Panel within 1.x/2.x, Wings
+- [Upgrading from 1.x to 2.x](docs/upgrading.md): what changes, what the script does, what it does not carry over
+- [Backup and rollback](docs/backup-and-rollback.md)
+- [How it works](docs/how-it-works.md): the steps and safety nets, with diagrams
+- [Options reference](docs/options.md)
+- [Troubleshooting](docs/troubleshooting.md)
 
-Swaps the directories back, restores the database and web server config from the backup and starts 1.x.
-Anything changed in the panel after the upgrade is lost; servers created on 2.0 stay on your Wings nodes and
-database passwords changed on 2.0 must be rotated again. Never use `php artisan migrate:rollback`.
+### Supported systems
+
+Ubuntu 22.04, 24.04, 26.04 and Debian 12, 13 (the systems the Pterodactyl docs support), amd64 and arm64.
+PteroKit installs PHP 8.3 or 8.4 from the repositories the official docs use.
+Docker installs of the Panel are out of scope.
 
 ---
 
-## Options
+## Deutsch
 
-| Option | Description |
+### Schnellstart
+
+```bash
+curl -fsSLo pterokit.sh https://raw.githubusercontent.com/sluhtie/ptero-update-script/main/pterokit.sh
+chmod +x pterokit.sh
+sudo ./pterokit.sh
+```
+
+Ohne Argumente zeigt PteroKit an, was installiert ist, und öffnet ein Menü.
+
+### Was PteroKit kann
+
+| Befehl | Was passiert |
 |---|---|
-| `-d, --dir <path>` | Panel directory (default `/var/www/pterodactyl`) |
-| `-r, --release <tag>` | 2.x release to install, e.g. `v2.0.0-beta.3` (default: newest 2.x on GitHub) |
-| `-b, --backup-dir <path>` | Where backups are created (default `/root`) |
-| `-w, --webserver <name>` | `nginx`, `apache`, `caddy` or `none` (default: auto-detect) |
-| `-u, --web-user <user>` | Web server user (default: owner of the panel directory, else `www-data`) |
-| `-q, --queue-service <name>` | Queue worker systemd unit (default `pteroq`) |
-| `-p, --php <version>` | PHP version to install if PHP is older than 8.3 (`8.3` or `8.4`, default `8.3`) |
-| `--seed-eggs` / `--no-seed-eggs` | Update the default eggs after migrating (`db:seed`), asked by default |
-| `-c, --check` | Only run the checks |
-| `-y, --yes` | Non-interactive, answer every prompt with yes |
-| `--rollback <dir>` | Roll back to 1.x using a backup made by this script |
+| `install panel` | Installiert das Panel (standardmäßig 2.x, auf Wunsch 1.x) mit PHP, MariaDB, Redis, NGINX/Apache/Caddy, optional Let's Encrypt, Datenbank, Admin-User, Queue-Worker und Cron. |
+| `install wings` | Installiert Docker und Wings samt systemd-Service und richtet Wings mit dem Auto-Deploy-Token ein. |
+| `install all` | Panel und Wings auf einem Server. Legt Location, Node und Allocations im Panel an und schreibt die `config.yml` für Wings. |
+| `update panel` | Aktualisiert innerhalb der Hauptversion (1.x → neueste 1.x, 2.x → neueste 2.x), vorher mit Backup. |
+| `update wings` | Tauscht das Wings-Binary und startet neu; startet die neue Version nicht, kommt die alte zurück. |
+| `upgrade` | Upgrade von 1.x auf 2.x nach der [offiziellen Anleitung](https://docs.pterodactyl.io/v2/upgrading/upgrading-from-v1): neues Verzeichnis, Backup, Migration, Tausch, `/assets/`-Block im Webserver. Aktualisiert bei Bedarf vorher ein altes 1.x und danach Wings. |
+| `backup` | Datenbank-Dump, `.env`, Panel-Dateien und Webserver-Konfiguration. |
+| `rollback <ordner>` | Stellt jedes Backup von `update`, `upgrade` oder `backup` wieder her. |
+| `status` | Versionen, Dienste und verfügbare Updates. |
 
-## What it does not do
+Jeder Befehl, der etwas ändert, zeigt vorher einen Plan und fragt nach. Mit `--yes` läuft alles ohne Rückfragen,
+mit `--check` werden nur die Prüfungen ausgeführt. Alles wird nach `/var/log/pterokit/` geloggt.
 
-- Upgrade Wings. Wings 1.13.2+ works with the 2.0 panel; upgrade it later.
-- Migrate to the Docker image.
-- Carry over themes, Blueprint extensions or source code changes.
+### Beispiele
+
+```bash
+# Neues 2.x-Panel mit HTTPS auf NGINX
+sudo ./pterokit.sh install panel --domain panel.example.com --ssl --email du@example.com
+
+# Panel + Wings auf einem Server, komplett ohne Rückfragen
+sudo ./pterokit.sh install all --domain panel.example.com --ssl --email du@example.com \
+     --allocations 25565-25600 --yes
+
+# Wings auf einem eigenen Node mit dem Auto-Deploy-Token aus dem Panel
+sudo ./pterokit.sh install wings --panel-url https://panel.example.com --token ptla_xxx --node 2
+
+# Alles aktualisieren, was auf diesem Server installiert ist
+sudo ./pterokit.sh update
+
+# Upgrade 1.x -> 2.x: erst prüfen, dann ausführen
+sudo ./pterokit.sh upgrade --check
+sudo ./pterokit.sh upgrade --update-1x-first --with-wings
+
+# Zurück zum Stand vor dem Upgrade
+sudo ./pterokit.sh rollback /var/backups/pterokit/upgrade-20261214-210000
+```
+
+### Vor dem Upgrade auf 2.x
+
+- **Billing-Modul (z. B. WHMCS) zuerst aktualisieren.** 2.0 entfernt die Nest-Endpunkte der Application API.
+- **Themes, Addons und eigene Code-Änderungen werden nicht übernommen.** Nur die `.env` wird kopiert.
+  In 2.x baust du so etwas als [Theme](https://docs.pterodactyl.io/v2/guides/customization/themes) oder
+  [Extension](https://docs.pterodactyl.io/v2/extensions) neu.
+- Nests werden zu **Tags**. Prüfe danach unter *Admin → Eggs* die Tags.
+- **Sichere deinen `APP_KEY`** (`grep APP_KEY /var/www/pterodactyl/.env`) an einem anderen Ort.
+
+Die ausführliche Dokumentation ist auf Englisch, damit sie zur Ausgabe des Scripts und zur offiziellen Doku passt:
+[docs/](docs/README.md).
+
+---
+
+## Safety first
+
+- The upgrade never touches your 1.x files: 2.x is prepared in a new directory while 1.x stays online.
+- Every update and upgrade takes a backup before the first change. `rollback` puts it back.
+- Failed migration? PteroKit offers to restore the database and brings 1.x back online.
+- Web server changes are tested (`nginx -t`, `apachectl configtest`) and reverted if the test fails.
+- `APP_KEY` is never regenerated on existing panels.
+
+Read [How it works](docs/how-it-works.md) for the details.
+
+## Contributing
+
+Bug reports and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+Security issues: see [SECURITY.md](SECURITY.md).
 
 ## Disclaimer
 
-Not affiliated with or endorsed by the Pterodactyl project. Provided as is, without warranty.
-Always keep your own backups.
+PteroKit is a community project. It is not affiliated with or endorsed by the Pterodactyl project.
+"Pterodactyl" is the name of that project; the PteroKit logo is an original design.
+PteroKit runs as root and changes your system. It is provided as is, without warranty. Keep your own backups.
 
 ## License
 

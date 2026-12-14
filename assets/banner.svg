@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-labelledby="t d">
+  <title id="t">PteroKit</title>
+  <desc id="d">Install, update and upgrade Pterodactyl Panel and Wings with one script</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1020"/>
+      <stop offset="1" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="hex" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22d3ee"/>
+      <stop offset="1" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="txt" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#67e8f9"/>
+      <stop offset="1" stop-color="#a5b4fc"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0 L0 0 0 40" fill="none" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="360" rx="24" fill="url(#sky)"/>
+  <rect width="1280" height="360" rx="24" fill="url(#grid)"/>
+  <circle cx="1120" cy="40" r="220" fill="#6366f1" fill-opacity="0.12"/>
+  <circle cx="200" cy="360" r="180" fill="#22d3ee" fill-opacity="0.08"/>
+
+  <g transform="translate(96 68) scale(0.875)">
+    <path d="M128 12 L228 70 L228 186 L128 244 L28 186 L28 70 Z" fill="url(#hex)"/>
+    <path d="M62 170 C 92 150, 128 112, 190 70 C 168 112, 140 140, 104 166 Z" fill="#ffffff" fill-opacity="0.95"/>
+    <path d="M74 186 C 108 172, 140 150, 182 122 C 166 152, 140 170, 110 184 Z" fill="#ffffff" fill-opacity="0.7"/>
+    <path d="M90 200 C 118 194, 146 182, 172 166 C 160 186, 140 198, 118 204 Z" fill="#ffffff" fill-opacity="0.5"/>
+    <path d="M190 70 L196 104 L172 84 Z" fill="#ffffff"/>
+  </g>
+
+  <text x="360" y="168" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="96" font-weight="800" fill="url(#txt)" letter-spacing="-2">PteroKit</text>
+  <text x="364" y="218" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="30" fill="#cbd5e1">Install · Update · Upgrade for Pterodactyl Panel &amp; Wings</text>
+
+  <g font-family="JetBrains Mono, Menlo, Consolas, monospace" font-size="20">
+    <rect x="364" y="250" width="164" height="40" rx="20" fill="#22d3ee" fill-opacity="0.15" stroke="#22d3ee" stroke-opacity="0.5"/>
+    <text x="446" y="277" text-anchor="middle" fill="#a5f3fc">install</text>
+    <rect x="540" y="250" width="164" height="40" rx="20" fill="#818cf8" fill-opacity="0.15" stroke="#818cf8" stroke-opacity="0.5"/>
+    <text x="622" y="277" text-anchor="middle" fill="#c7d2fe">update</text>
+    <rect x="716" y="250" width="164" height="40" rx="20" fill="#a78bfa" fill-opacity="0.15" stroke="#a78bfa" stroke-opacity="0.5"/>
+    <text x="798" y="277" text-anchor="middle" fill="#ddd6fe">upgrade</text>
+    <rect x="892" y="250" width="164" height="40" rx="20" fill="#f472b6" fill-opacity="0.15" stroke="#f472b6" stroke-opacity="0.5"/>
+    <text x="974" y="277" text-anchor="middle" fill="#fbcfe8">rollback</text>
+  </g>
+  <text x="1216" y="336" text-anchor="end" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" fill="#64748b">Community project · not affiliated with Pterodactyl</text>
+</svg>

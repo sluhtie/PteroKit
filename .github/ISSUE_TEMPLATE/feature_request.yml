@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest something PteroKit should do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do?
+      description: Describe the task or problem, not only the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: docs
+    attributes:
+      label: Official docs
+      description: Link the docs.pterodactyl.io page that covers this, if there is one.

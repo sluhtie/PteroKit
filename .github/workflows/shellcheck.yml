@@ -10,6 +10,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Syntax check
-        run: bash -n ptero-upgrade.sh
+        run: bash -n pterokit.sh ptero-upgrade.sh
       - name: ShellCheck
-        run: shellcheck ptero-upgrade.sh
+        run: shellcheck pterokit.sh ptero-upgrade.sh
+      - name: Smoke test
+        run: |
+          ./pterokit.sh --help | grep -c 'install <panel|wings|all>' >/dev/null
+          ./pterokit.sh --version
+          if ./pterokit.sh nonsense 2>/dev/null; then exit 1; fi

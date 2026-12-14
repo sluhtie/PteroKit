@@ -1,0 +1,47 @@
+name: Bug report
+description: Something went wrong while running PteroKit
+labels: [bug]
+body:
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      description: The exact command you ran (remove passwords and tokens).
+      placeholder: sudo ./pterokit.sh upgrade --update-1x-first
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: PteroKit version
+      description: Output of `./pterokit.sh --version`
+    validations:
+      required: true
+  - type: textarea
+    id: status
+    attributes:
+      label: System
+      description: Output of `./pterokit.sh status` and `cat /etc/os-release`
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The relevant part of the log from /var/log/pterokit/. Remove passwords, tokens and your APP_KEY.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I removed passwords, tokens and my APP_KEY from everything above.
+          required: true
