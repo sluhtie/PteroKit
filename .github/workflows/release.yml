@@ -1,0 +1,43 @@
+name: Release
+
+# Push a tag like v2.0.1 to publish a GitHub release with the script,
+# a checksum file and the matching CHANGELOG section as release notes.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check version
+        run: |
+          v="$(sed -n 's/^PTEROKIT_VERSION="\(.*\)"/\1/p' pterokit.sh)"
+          [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME does not match PTEROKIT_VERSION $v"; exit 1; }
+      - name: Lint
+        run: shellcheck pterokit.sh ptero-upgrade.sh
+      - name: Release notes from CHANGELOG.md
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          awk -v v="$v" '$0 ~ "^## \\[" v "\\]" {on=1; next} /^## \[/ {on=0} on' CHANGELOG.md >notes.md
+          cat >>notes.md <<EOT
+
+          ## Download
+
+          \`\`\`bash
+          curl -fsSLo pterokit.sh https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/pterokit.sh
+          sha256sum -c <(curl -fsSL https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/SHA256SUMS) --ignore-missing
+          chmod +x pterokit.sh && sudo ./pterokit.sh
+          \`\`\`
+          EOT
+          sha256sum pterokit.sh ptero-upgrade.sh >SHA256SUMS
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" pterokit.sh ptero-upgrade.sh SHA256SUMS \
+            --title "PteroKit $GITHUB_REF_NAME" --notes-file notes.md --verify-tag

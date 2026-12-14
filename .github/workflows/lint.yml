@@ -1,0 +1,41 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax check
+        run: bash -n pterokit.sh ptero-upgrade.sh tests/*.sh
+      - name: ShellCheck
+        run: shellcheck pterokit.sh ptero-upgrade.sh tests/*.sh
+      - name: Smoke test
+        run: |
+          ./pterokit.sh --help | grep -c 'install <panel|wings|all>' >/dev/null
+          ./pterokit.sh --version
+          if ./pterokit.sh nonsense 2>/dev/null; then exit 1; fi
+      - name: Version matches the changelog
+        run: |
+          v="$(sed -n 's/^PTEROKIT_VERSION="\(.*\)"/\1/p' pterokit.sh)"
+          grep -c "^## \[$v\]" CHANGELOG.md >/dev/null || { echo "CHANGELOG.md has no section for $v"; exit 1; }
+
+  links:
+    name: Docs links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check relative links in Markdown
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress --include-fragments './**/*.md'
+          fail: true
