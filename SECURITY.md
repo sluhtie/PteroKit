@@ -5,7 +5,7 @@ PteroKit runs as root and handles database passwords and the Panel's `APP_KEY`, 
 ## Reporting a vulnerability
 
 Please do **not** open a public issue. Use GitHub's
-[private vulnerability reporting](https://github.com/sluhtie/ptero-update-script/security/advisories/new) instead.
+[private vulnerability reporting](https://github.com/sluhtie/PteroKit/security/advisories/new) instead.
 You will get an answer within a few days.
 
 Vulnerabilities in Pterodactyl itself belong to the Pterodactyl project, see their

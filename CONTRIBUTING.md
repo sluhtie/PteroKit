@@ -4,7 +4,7 @@ Thanks for helping! Bug reports, docs fixes and pull requests are welcome.
 
 ## Reporting a bug
 
-Open an [issue](https://github.com/sluhtie/ptero-update-script/issues/new/choose) and include:
+Open an [issue](https://github.com/sluhtie/PteroKit/issues/new/choose) and include:
 
 - the command you ran and the PteroKit version (`./pterokit.sh --version`),
 - your OS (`cat /etc/os-release`) and Panel/Wings versions (`./pterokit.sh status`),

@@ -5,6 +5,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- The repository is now `sluhtie/PteroKit` (was `sluhtie/ptero-update-script`). Old links keep working through
+  GitHub's redirect.
+
 ### Added
 - End-to-end tests in CI on Ubuntu 22.04/24.04/26.04 and Debian 12/13 with NGINX, Apache and Caddy, plus Panel and
   Wings on a runner with systemd and Docker. Runs weekly to catch upstream changes.
@@ -50,6 +54,6 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 - First release of `ptero-upgrade.sh`: upgrade a native Panel 1.x to the 2.0 beta with checks, backup and rollback.
 
-[2.0.0]: https://github.com/sluhtie/ptero-update-script/compare/v1.1.0...v2.0.0
-[1.1.0]: https://github.com/sluhtie/ptero-update-script/releases/tag/v1.1.0
-[1.0.0]: https://github.com/sluhtie/ptero-update-script/releases/tag/v1.0.0
+[2.0.0]: https://github.com/sluhtie/PteroKit/compare/v1.1.0...v2.0.0
+[1.1.0]: https://github.com/sluhtie/PteroKit/releases/tag/v1.1.0
+[1.0.0]: https://github.com/sluhtie/PteroKit/releases/tag/v1.0.0

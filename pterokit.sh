@@ -23,7 +23,7 @@
 set -Eeuo pipefail
 
 PTEROKIT_VERSION="2.0.0"
-PTEROKIT_REPO="sluhtie/ptero-update-script"
+PTEROKIT_REPO="sluhtie/PteroKit"
 PANEL_REPO="pterodactyl/panel"
 WINGS_REPO="pterodactyl/wings"
 
