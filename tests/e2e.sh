@@ -3,6 +3,7 @@
 #
 #   tests/e2e.sh fresh   <nginx|apache|caddy>   install 2.x, update, backup, rollback
 #   tests/e2e.sh upgrade <nginx|apache|caddy>   install 1.x, upgrade to 2.x, roll back
+#   tests/e2e.sh beta    <nginx|apache|caddy>   install a 2.0.0 beta, update to the newest 2.x
 #   tests/e2e.sh all                            install panel + wings (needs systemd + Docker)
 set -Eeuo pipefail
 
@@ -90,6 +91,20 @@ case "$SCENARIO" in
         step "rollback to 1.x"
         $KIT rollback "$(newest_backup upgrade)" --yes
         assert_version 1; assert_http
+        ;;
+
+    beta)
+        step "install panel v2.0.0-beta.2 ($WEB)"
+        $KIT install panel "${COMMON[@]}" --webserver "$WEB" --release v2.0.0-beta.2
+        [[ "$(version)" == 2.0.0-beta.2 ]] || fail "panel version is '$(version)', expected 2.0.0-beta.2"
+        assert_http
+
+        step "update beta -> stable (no --force)"
+        $KIT update panel --yes
+        v="$(version)"
+        [[ $v == 2.* && $v != *-* ]] || fail "panel version is '$v' after the update, expected a stable 2.x"
+        pass "panel updated from 2.0.0-beta.2 to $v"
+        assert_http; assert_assets_protected
         ;;
 
     all)

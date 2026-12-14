@@ -5,6 +5,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- `update panel` refused to update a 2.0.0 beta to 2.0.0 ("is newer than v2.0.0"). Version checks now treat
+  pre-releases as older than their release, and `status` only shows an update when the new version is newer.
+
 ### Changed
 - The repository is now `sluhtie/PteroKit` (was `sluhtie/ptero-update-script`). Old links keep working through
   GitHub's redirect.

@@ -41,6 +41,7 @@ jobs:
           - { image: 'debian:12',    scenario: upgrade, web: apache }
           - { image: 'debian:13',    scenario: fresh,   web: caddy }
           - { image: 'debian:13',    scenario: upgrade, web: nginx }
+          - { image: 'ubuntu:24.04', scenario: beta,    web: nginx }
     steps:
       - name: Base packages
         run: |

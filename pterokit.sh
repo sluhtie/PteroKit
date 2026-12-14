@@ -306,8 +306,22 @@ EOF
 # Generic helpers
 # ----------------------------------------------------------------------------
 
-# ver_ge A B -> true if version A >= B
-ver_ge() { [[ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -n1)" == "$2" ]]; }
+# ver_ge A B -> true if version A >= B. Follows SemVer for pre-releases:
+# 2.0.0-beta.2 < 2.0.0-rc.1 < 2.0.0 (plain `sort -V` puts 2.0.0 first).
+ver_ge() {
+    local a=${1#v} b=${2#v} a_base a_pre="" b_base b_pre=""
+    a_base=${a%%-*}; [[ $a == *-* ]] && a_pre=${a#*-}
+    b_base=${b%%-*}; [[ $b == *-* ]] && b_pre=${b#*-}
+    if [[ $a_base != "$b_base" ]]; then
+        [[ "$(printf '%s\n%s\n' "$b_base" "$a_base" | sort -V | head -n1)" == "$b_base" ]]
+        return
+    fi
+    [[ -z $a_pre ]] && return 0        # A is the release, B the same or a pre-release
+    [[ -z $b_pre ]] && return 1        # A is a pre-release of release B
+    [[ "$(printf '%s\n%s\n' "$b_pre" "$a_pre" | sort -V | head -n1)" == "$b_pre" ]]
+}
+# ver_gt A B -> true if version A > B
+ver_gt() { ver_ge "$1" "$2" && ! ver_ge "$2" "$1"; }
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
@@ -2547,7 +2561,7 @@ cmd_status() {
         v="$(panel_version "$PANEL_DIR")"; major="${v#v}"; major="${major%%.*}"
         latest="$(latest_tag "$PANEL_REPO" "$major")"
         printf '  %-14s %s in %s' "Panel" "${v:-unknown}" "$PANEL_DIR"
-        if [[ -n $latest && v${v#v} != "$latest" ]]; then printf '  %s(update: %s)%s' "$C_YELLOW" "$latest" "$C_RESET"; fi
+        if [[ -n $latest ]] && ver_gt "$latest" "$v"; then printf '  %s(update: %s)%s' "$C_YELLOW" "$latest" "$C_RESET"; fi
         if [[ $major == 1 ]]; then printf '  %s(2.x available: pterokit upgrade)%s' "$C_CYAN" "$C_RESET"; fi
         echo
         printf '  %-14s %s\n' "Panel URL" "$(env_get "$PANEL_DIR/.env" APP_URL)"
@@ -2563,7 +2577,7 @@ cmd_status() {
     if [[ -n $wv ]]; then
         wl="$(latest_tag "$WINGS_REPO" 1)"
         printf '  %-14s %s (%s)' "Wings" "$wv" "$(systemctl is-active wings 2>/dev/null || true)"
-        [[ -n $wl && v${wv#v} != "$wl" ]] && printf '  %s(update: %s)%s' "$C_YELLOW" "$wl" "$C_RESET"
+        [[ -n $wl ]] && ver_gt "$wl" "$wv" && printf '  %s(update: %s)%s' "$C_YELLOW" "$wl" "$C_RESET"
         echo
     else
         printf '  %-14s %s\n' "Wings" "not installed"
