@@ -16,9 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Syntax check
-        run: bash -n pterokit.sh ptero-upgrade.sh tests/*.sh
+        run: bash -n pterokit.sh ptero-upgrade.sh tests/*.sh scripts/*.sh
       - name: ShellCheck
-        run: shellcheck pterokit.sh ptero-upgrade.sh tests/*.sh
+        run: shellcheck pterokit.sh ptero-upgrade.sh tests/*.sh scripts/*.sh
       - name: Smoke test
         run: |
           ./pterokit.sh --help | grep -c 'install <panel|wings|all>' >/dev/null
