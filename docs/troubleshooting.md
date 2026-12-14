@@ -69,6 +69,6 @@ server, and that the node uses HTTPS if the Panel does.
 
 ## Still stuck?
 
-Open an [issue](https://github.com/sluhtie/ptero-update-script/issues/new/choose) with the log attached
+Open an [issue](https://github.com/sluhtie/PteroKit/issues/new/choose) with the log attached
 (remove passwords and your `APP_KEY` first). For problems with Pterodactyl itself, ask the
 [Pterodactyl community](https://docs.pterodactyl.io/v2/project/community).

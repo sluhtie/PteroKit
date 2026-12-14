@@ -20,7 +20,7 @@ Panel and Wings on Ubuntu and Debian. Every step follows the official documentat
 ## Getting PteroKit
 
 ```bash
-curl -fsSLo pterokit.sh https://raw.githubusercontent.com/sluhtie/ptero-update-script/main/pterokit.sh
+curl -fsSLo pterokit.sh https://raw.githubusercontent.com/sluhtie/PteroKit/main/pterokit.sh
 chmod +x pterokit.sh
 sudo ./pterokit.sh --help
 ```
@@ -32,7 +32,7 @@ less pterokit.sh
 ```
 
 You can also pin a version by downloading from a tag instead of `main`, for example
-`https://raw.githubusercontent.com/sluhtie/ptero-update-script/v2.0.0/pterokit.sh`.
+`https://raw.githubusercontent.com/sluhtie/PteroKit/v2.0.0/pterokit.sh`.
 
 ## Where things go
 

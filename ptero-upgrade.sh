@@ -12,7 +12,7 @@
 
 set -euo pipefail
 
-PTEROKIT_URL="https://raw.githubusercontent.com/sluhtie/ptero-update-script/main/pterokit.sh"
+PTEROKIT_URL="https://raw.githubusercontent.com/sluhtie/PteroKit/main/pterokit.sh"
 here="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd)" || here=""
 
 if [[ -n $here && -f $here/pterokit.sh ]]; then

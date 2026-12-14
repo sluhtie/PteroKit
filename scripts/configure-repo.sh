@@ -9,7 +9,7 @@
 # Safe to run again; every call sets a value instead of adding one.
 set -euo pipefail
 
-REPO="${REPO:-sluhtie/ptero-update-script}"
+REPO="${REPO:-sluhtie/PteroKit}"
 r="repos/${REPO}"
 
 echo "==> Description, homepage and features"
