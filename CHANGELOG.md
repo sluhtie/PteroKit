@@ -15,6 +15,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 - README is English only; the German section was removed. The upgrade checklist from it is now in English.
 
 ### Added
+- Opt-in error reports: after a failed run, PteroKit shows a short anonymous report (version, command, step, system,
+  error and the last 40 log lines, with passwords, domains, e-mail and IP addresses removed) and asks before sending it.
+  `--no-report`, `PTEROKIT_NO_REPORT=1` or `DO_NOT_TRACK=1` turn it off, `--report` sends without asking.
+  The receiver is in `report-server/`, see `docs/error-reports.md`.
 - Short start command through the project domain: `sudo bash -c "$(curl -fsSL https://pterokit.cc)"`.
   The GitHub raw URL keeps working.
 - One-line start: `sudo bash -c "$(curl -fsSL .../pterokit.sh)"`. Hints printed by PteroKit then show that command

@@ -3,6 +3,9 @@
 Every run writes a log to `/var/log/pterokit/`. The last lines of a failed run name the stage it stopped in and
 what PteroKit did about it.
 
+After a failure PteroKit offers to send an anonymous [error report](error-reports.md). If you send it, mention the
+report ID in your issue.
+
 ## "No terminal available to ask ..."
 
 PteroKit was started without a terminal (cron, CI, a pipe without `/dev/tty`). Pass `--yes` and every value it would

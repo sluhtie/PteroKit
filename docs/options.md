@@ -35,6 +35,7 @@ sudo ./pterokit.sh [command] [target] [options]
 | `-q, --queue-service <name>` | `pteroq` | Queue worker unit |
 | `-p, --php <version>` | `8.3` | PHP version to install (`8.3` or `8.4`) |
 | `-y, --yes` | | Accept every prompt, use defaults |
+| `--report` / `--no-report` | ask | After a failure: send / never send an anonymous [error report](error-reports.md). With `--yes`, nothing is sent unless `--report` is given |
 | `-c, --check` | | `update`/`upgrade`: only run the checks |
 | `-f, --force` | | `update`: reinstall the same release, allow downgrades |
 | `--no-backup` | | `update`: skip the backup |
