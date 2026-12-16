@@ -34,6 +34,7 @@ FALLBACK_WINGS="v1.13.6"
 
 DOCS_V2="https://docs.pterodactyl.io/v2"
 DOCS_UPGRADE="${DOCS_V2}/upgrading/upgrading-from-v1"
+REPORT_DOCS="https://github.com/${PTEROKIT_REPO}/blob/main/docs/error-reports.md"
 
 # How to run PteroKit again, for the hints it prints. Started with the one-liner
 # (bash -c "$(curl ...)"), there is no file to point at.
@@ -66,6 +67,10 @@ UPDATE_1X_FIRST="ask"
 WITH_WINGS="ask"
 ROLLBACK_DIR=""
 LOG_FILE=""
+# Error report after a failure: ask | yes | no (see docs/error-reports.md)
+REPORT="ask"
+if [[ ${PTEROKIT_NO_REPORT:-0} != 0 || ${DO_NOT_TRACK:-0} != 0 ]]; then REPORT="no"; fi
+REPORT_URL="${PTEROKIT_REPORT_URL:-https://pterokit.cc/report}"
 
 # install options
 DOMAIN=""
@@ -114,6 +119,9 @@ MISSING_EXT=()
 WARNINGS=()
 CREDENTIALS_FILE=""
 PANEL_SSL=0
+LAST_ERROR=""
+ERR_LINE=""
+IN_EXIT=0
 
 # ----------------------------------------------------------------------------
 # Output helpers
@@ -128,7 +136,7 @@ fi
 info()    { printf '%s[INFO]%s  %s\n' "$C_BLUE" "$C_RESET" "$*"; }
 ok()      { printf '%s[ OK ]%s  %s\n' "$C_GREEN" "$C_RESET" "$*"; }
 warn()    { printf '%s[WARN]%s  %s\n' "$C_YELLOW" "$C_RESET" "$*"; WARNINGS+=("$*"); }
-error()   { printf '%s[FAIL]%s  %s\n' "$C_RED" "$C_RESET" "$*" >&2; }
+error()   { printf '%s[FAIL]%s  %s\n' "$C_RED" "$C_RESET" "$*" >&2; [[ $IN_EXIT -eq 1 ]] || LAST_ERROR="$*"; }
 die()     { error "$*"; exit 1; }
 section() { printf '\n%s==> %s%s\n' "$C_BOLD" "$*" "$C_RESET"; }
 
@@ -263,6 +271,9 @@ General options:
   -q, --queue-service <n>   Queue worker systemd unit (default: ${QUEUE_SERVICE})
   -p, --php <version>       PHP version to install: 8.3 or 8.4 (default: ${TARGET_PHP})
   -y, --yes                 Non-interactive: accept every prompt and use defaults
+      --report / --no-report
+                            After a failure: send / never send an anonymous error report
+                            (default: ask; --yes never sends one without --report)
   -c, --check               Only run the checks of update/upgrade, change nothing
   -f, --force               update: reinstall even if already on the target release
       --no-backup           update: skip the backup (not recommended)
@@ -418,13 +429,14 @@ make_work_dir() {
 # ----------------------------------------------------------------------------
 on_err() {
     # Only report in the main shell; subshells inherit this trap (set -E)
-    [[ $BASHPID == "$$" ]] && error "Command failed (exit $2) at line $1 during stage '${STAGE}'."
+    [[ $BASHPID == "$$" ]] && ERR_LINE="$1" && error "Command failed (exit $2) at line $1 during stage '${STAGE}'."
     return 0
 }
 
 on_exit() {
     local code=$?
     trap - ERR
+    IN_EXIT=1
     if [[ $code -ne 0 && $RECOVERED -eq 0 ]]; then
         RECOVERED=1
         case "$STAGE" in
@@ -467,6 +479,7 @@ on_exit() {
                 ;;
         esac
         [[ -n $LOG_FILE ]] && error "Full log: ${LOG_FILE}"
+        offer_report "$code" || true
     fi
     cleanup
     exit "$code"
@@ -494,6 +507,130 @@ handle_migration_failure() {
     systemctl start "$QUEUE_SERVICE" 2>/dev/null || true
     artisan "$PANEL_DIR" up \
         || error "'php artisan up' failed in ${PANEL_DIR}. Fix the error above, then run it again to leave maintenance mode."
+}
+
+# ----------------------------------------------------------------------------
+# Error report: after a failure, and only with consent, send a short anonymous
+# report so the cause can be found. What is sent: docs/error-reports.md
+# ----------------------------------------------------------------------------
+
+# report_sanitize - stdin -> stdout. Removes colors, e-mail and IP addresses, host
+# names in URLs, passwords and tokens. Each line of $REPORT_HIDE (known domains,
+# passwords, ...) is replaced as well.
+report_sanitize() {
+    perl -pe '
+        BEGIN {
+            @hide = sort { length($b) <=> length($a) }
+                    grep { length($_) >= 4 && $_ ne "localhost" } split /\n/, ($ENV{REPORT_HIDE} // "");
+            $keep = qr/(?:^|\.)(?:github\.com|githubusercontent\.com|pterodactyl\.io|pterokit\.cc|sury\.org|getcomposer\.org|packagist\.org|debian\.org|ubuntu\.com|docker\.com|mariadb\.(?:org|com)|redis\.io|cloudsmith\.io|letsencrypt\.org|php\.net)$/i;
+        }
+        s/\e\[[0-9;?]*[A-Za-z]//g;
+        s/\r//g;
+        s/[\w.%+-]+@[\w-]+(?:\.[\w-]+)+/<email>/g;
+        for my $h (@hide) { s/\Q$h\E/<hidden>/g }
+        s{(https?://)([^/\s:\x27"<>]+)}{ my ($p, $h) = ($1, $2); $h =~ $keep ? "$p$h" : "$p<host>" }ge;
+        s/(?<![\w.])(?!127\.0\.0\.1(?![\w.])|0\.0\.0\.0(?![\w.]))(?:\d{1,3}\.){3}\d{1,3}(?![\w.])/<ip>/g;
+        s{(?<![\w:.])([0-9A-Fa-f:]{3,39})(?![\w:.])}{ my $s = $1; my $c = ($s =~ tr/://);
+            ($c >= 2 && ($s =~ /::/ || $c >= 4) && $s =~ /[0-9A-Fa-f]/) ? "<ip>" : $s }ge;
+        s/((?:password|passwd|pwd|token|secret|api[_-]?key|app_key)["\x27]?\s*[=:]\s*)\S+/$1<hidden>/gi;
+        s{(?<![\w/])(base64:)?([A-Za-z0-9+/=_-]{32,})}{ my ($b, $t) = ($1 // "", $2);
+            (($t =~ tr{/}{}) <= 2 && $t =~ /\d/ && $t =~ /[A-Za-z]/) ? "<hidden>" : "$b$t" }ge;
+        s{/home/[^/\s]+}{/home/<user>}g;
+        $_ = substr($_, 0, 300) . "\n" if length($_) > 301;
+    '
+}
+
+# json_str VALUE -> VALUE as a JSON string, or null when empty
+json_str() {
+    [[ -n $1 ]] || { printf 'null'; return 0; }
+    printf '%s' "$1" | perl -0777 -pe 's/(["\\])/\\$1/g; s/\n/\\n/g; s/\t/\\t/g; s/([\x00-\x1f])/sprintf("\\u%04x", ord $1)/ge; $_ = "\"$_\""'
+}
+
+url_host() { local h="${1#*://}"; printf '%s' "${h%%[/:]*}"; }
+
+# offer_report EXIT_CODE - called by on_exit after a failed run
+offer_report() {
+    local code="$1" hide os arch php wings msg log json resp id fqdn
+    [[ $REPORT == no || $code -eq 130 ]] && return 0
+    # Nothing went wrong in PteroKit when the user said no
+    [[ -z $LAST_ERROR || $LAST_ERROR == Aborted* ]] && return 0
+    if [[ $REPORT == ask ]] && { [[ $ASSUME_YES -eq 1 ]] || ! tty_available; }; then
+        info "No error report was sent. Add --report to send one next time: ${REPORT_DOCS}"
+        return 0
+    fi
+    have perl && have curl || return 0
+
+    fqdn="$(hostname -f 2>/dev/null || true)"
+    [[ $fqdn == *.* ]] || fqdn=""
+    hide="$(printf '%s\n' "$DOMAIN" "$NODE_FQDN" "$ADMIN_EMAIL" "$LE_EMAIL" "$ADMIN_PASSWORD" "$DB_PASS_NEW" \
+        "$WINGS_TOKEN" "$(url_host "$PANEL_URL")" "$fqdn")"
+    local envf
+    for envf in "$PANEL_DIR/.env" "${NEW_DIR:+$NEW_DIR/.env}"; do
+        [[ -n $envf && -f $envf ]] || continue
+        hide+=$'\n'"$(env_get "$envf" DB_PASSWORD)"$'\n'"$(env_get "$envf" APP_KEY)"
+        hide+=$'\n'"$(url_host "$(env_get "$envf" APP_URL)")"$'\n'"$(env_get "$envf" MAIL_FROM_ADDRESS)"
+    done
+
+    os="$(env_get /etc/os-release PRETTY_NAME 2>/dev/null || true)"
+    arch="$(uname -m 2>/dev/null || true)"
+    php="${PHP_VER:-}"
+    [[ -n $php ]] || ! have php || php="$(php -r 'echo PHP_VERSION;' 2>/dev/null || true)"
+    wings="$(wings_version 2>/dev/null || true)"
+    msg="$(printf '%s\n' "$LAST_ERROR" | REPORT_HIDE="$hide" report_sanitize)"
+    log=""
+    if [[ -n $LOG_FILE && -f $LOG_FILE ]]; then
+        log="$(tail -n 40 "$LOG_FILE" | REPORT_HIDE="$hide" report_sanitize)"
+    fi
+
+    section "Error report"
+    echo "  You can send this report to the PteroKit developer to help find the cause."
+    echo "  Passwords, domains, e-mail and IP addresses are replaced. No IP address is stored,"
+    echo "  reports are deleted after 90 days. Details: ${REPORT_DOCS}"
+    echo
+    local -a rows=(
+        "PteroKit" "$PTEROKIT_VERSION"
+        "Command" "${COMMAND}${TARGET:+ ${TARGET}}"
+        "Stopped at" "${STAGE}${ERR_LINE:+, line ${ERR_LINE}}, exit ${code}"
+        "System" "${os:-unknown} (${arch:-?})"
+        "Panel" "${CURRENT_VERSION}${TARGET_RELEASE:+ -> ${TARGET_RELEASE}}"
+        "Wings" "$wings"
+        "PHP" "$php"
+        "Web server" "$WEBSERVER"
+        "Error" "$msg"
+    )
+    local i
+    for ((i = 0; i < ${#rows[@]}; i += 2)); do
+        [[ -n ${rows[i+1]} ]] && printf '  %-12s %s\n' "${rows[i]}" "${rows[i+1]}"
+    done
+    if [[ -n $log ]]; then
+        echo "  Log, last 40 lines:"
+        printf '%s\n' "$log" | sed 's/^/    | /'
+    fi
+    echo
+
+    if [[ $REPORT == ask ]]; then
+        confirm "Send this report?" y || { info "Report not sent."; return 0; }
+    fi
+
+    json="{\"pterokit\":$(json_str "$PTEROKIT_VERSION"),\"command\":$(json_str "$COMMAND"),\"target\":$(json_str "$TARGET")"
+    json+=",\"stage\":$(json_str "$STAGE"),\"exit_code\":${code},\"line\":${ERR_LINE:-null}"
+    json+=",\"os\":$(json_str "$os"),\"arch\":$(json_str "$arch"),\"panel\":$(json_str "$CURRENT_VERSION")"
+    json+=",\"panel_target\":$(json_str "$TARGET_RELEASE"),\"wings\":$(json_str "$wings"),\"php\":$(json_str "$php")"
+    json+=",\"webserver\":$(json_str "$WEBSERVER"),\"message\":$(json_str "$msg"),\"log\":$(json_str "$log")}"
+
+    if ! resp="$(printf '%s' "$json" | curl -fsS --max-time 15 -A "PteroKit/${PTEROKIT_VERSION}" \
+            -H 'Content-Type: application/json' --data-binary @- "$REPORT_URL" 2>&1)"; then
+        info "The report could not be sent (${resp:-no answer}). Nothing else to do."
+        return 0
+    fi
+    id="$(printf '%s' "$resp" | sed -n 's/.*"id":"\([A-Za-z0-9]*\)".*/\1/p')"
+    if [[ -z $id ]]; then
+        info "The report could not be sent (unexpected answer). Nothing else to do."
+        return 0
+    fi
+    ok "Report sent, thank you. Report ID: ${id}"
+    info "Opening an issue? Mention the report ID: https://github.com/${PTEROKIT_REPO}/issues"
+    return 0
 }
 
 # ----------------------------------------------------------------------------
@@ -539,6 +676,8 @@ parse_args() {
             -f|--force)          FORCE=1; shift ;;
             --no-backup)         NO_BACKUP=1; shift ;;
             -y|--yes)            ASSUME_YES=1; shift ;;
+            --report)            REPORT="yes"; shift ;;
+            --no-report)         REPORT="no"; shift ;;
             --rollback)          COMMAND="rollback"; ROLLBACK_DIR="${2:?missing value for $1}"; shift 2 ;;
             -h|--help)           usage; exit 0 ;;
             -V|--version)        echo "PteroKit v${PTEROKIT_VERSION}"; exit 0 ;;

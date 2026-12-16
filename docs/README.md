@@ -15,6 +15,7 @@ Panel and Wings on Ubuntu and Debian. Every step follows the official documentat
 | [How it works](how-it-works.md) | understand each step and the safety nets |
 | [Options reference](options.md) | look up a command or flag |
 | [Troubleshooting](troubleshooting.md) | fix a failed run |
+| [Error reports](error-reports.md) | know what a report after a failed run contains, or turn reports off |
 | [Maintaining](maintaining.md) | maintain this repository: settings, workflows, releases |
 
 ## Getting PteroKit

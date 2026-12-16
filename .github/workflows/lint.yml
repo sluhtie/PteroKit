@@ -21,6 +21,8 @@ jobs:
         run: shellcheck pterokit.sh ptero-upgrade.sh tests/*.sh scripts/*.sh
       - name: Version comparison tests
         run: bash tests/versions.sh
+      - name: Error report tests
+        run: bash tests/report.sh
       - name: Smoke test
         run: |
           ./pterokit.sh --help | grep -c 'install <panel|wings|all>' >/dev/null

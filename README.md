@@ -128,6 +128,8 @@ Docker installs of the Panel are out of scope.
 - Failed migration? PteroKit offers to restore the database and brings 1.x back online.
 - Web server changes are tested (`nginx -t`, `apachectl configtest`) and reverted if the test fails.
 - `APP_KEY` is never regenerated on existing panels.
+- After a failure, PteroKit can send an anonymous [error report](docs/error-reports.md), but only after showing it to
+  you and asking. Turn it off with `--no-report` or `PTEROKIT_NO_REPORT=1`.
 
 Read [How it works](docs/how-it-works.md) for the details.
 

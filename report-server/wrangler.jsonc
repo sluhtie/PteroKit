@@ -1,0 +1,11 @@
+{
+  // Receives the opt-in error reports of pterokit.sh at https://pterokit.cc/report
+  "name": "pterokit-report",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "pterokit.cc/report", "zone_name": "pterokit.cc" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "pterokit-reports", "database_id": "2a61a708-6798-417f-8414-f8aadd5e2d18" }],
+  "ratelimits": [{ "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
+  "triggers": { "crons": ["17 3 * * *"] }
+}
