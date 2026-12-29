@@ -43,7 +43,7 @@ PteroKit asks for:
 It then shows the plan and, once you confirm:
 
 1. Adds the PHP repository if your system needs one (Ondřej's PPA on Ubuntu 22.04, Sury on Debian), plus the
-   Redis and MariaDB repositories on Debian 12 and Caddy's repository for Caddy.
+   MariaDB repository on Debian 12 and Caddy's repository for Caddy.
 2. Installs PHP 8.3 (or 8.4 with `--php 8.4`) with all extensions, MariaDB, Redis, the web server and Composer.
 3. Requests a Let's Encrypt certificate (NGINX and Apache; Caddy gets its own).
 4. Creates the database `panel` and the user `pterodactyl@127.0.0.1` with a random password.
