@@ -6,6 +6,12 @@ versions follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Fixed
+- `install panel` failed on Debian 12 because packages.redis.io no longer serves its signing key (HTTP 403). Redis now
+  comes from Debian's own repository, as on the other systems.
+- Panel and Wings downloads are tried again when the connection drops, instead of stopping the run.
+- A weak admin password no longer stops the installer, it asks again. A weak `--admin-password` still stops it.
+- `update`, `upgrade` and `backup` on a machine without a panel now say so and point to `install panel`, instead of
+  listing missing tools.
 - `update panel` refused to update a 2.0.0 beta to 2.0.0 ("is newer than v2.0.0"). Version checks now treat
   pre-releases as older than their release, and `status` only shows an update when the new version is newer.
 

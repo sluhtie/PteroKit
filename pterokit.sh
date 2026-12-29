@@ -779,7 +779,7 @@ check_tools() {
 }
 
 check_panel_dir() {
-    [[ -d $PANEL_DIR ]] || die "Panel directory ${PANEL_DIR} does not exist. Use --dir to point to your panel."
+    [[ -d $PANEL_DIR ]] || die "No panel found, ${PANEL_DIR} does not exist. Installed somewhere else? Use --dir <path>. No panel yet? Run: $SELF install panel"
     panel_installed || die "${PANEL_DIR} does not look like a Pterodactyl panel (artisan or .env missing)."
     [[ -L $PANEL_DIR ]] && die "${PANEL_DIR} is a symlink. Please pass the real directory with --dir."
     CURRENT_VERSION="$(panel_version "$PANEL_DIR")"
@@ -994,12 +994,27 @@ resolve_wings_release() {
     WINGS_RELEASE="$tag"
 }
 
+# download FILE URL - tries again when the connection drops. curl's own --retry covers
+# busy servers (HTTP 5xx) but not, for example, failed TLS handshakes.
+download() {
+    local file="$1" url="$2" try rc
+    for try in 1 2 3 4 5; do
+        rc=0
+        curl -fL --retry 3 --connect-timeout 30 --progress-bar -o "$file" "$url" || rc=$?
+        [[ $rc -eq 0 ]] && return 0
+        [[ $rc -eq 22 || $try -eq 5 ]] && break  # 22: the server refused the file, trying again will not help
+        warn "The download was interrupted (curl error ${rc}). Trying again in $((try * 3)) seconds ..."
+        sleep $((try * 3))
+    done
+    die "Download failed (curl error ${rc}): ${url}. Check the internet connection of this server and try again."
+}
+
 # download_panel DIR - downloads TARGET_RELEASE into DIR and checks its version
 download_panel() {
     local dir="$1" got
     make_work_dir
     info "Downloading Pterodactyl Panel ${TARGET_RELEASE} ..."
-    curl -fL --retry 3 --progress-bar -o "$WORK_DIR/panel.tar.gz" "$DOWNLOAD_URL"
+    download "$WORK_DIR/panel.tar.gz" "$DOWNLOAD_URL"
     tar -tzf "$WORK_DIR/panel.tar.gz" >/dev/null || die "The downloaded archive is damaged."
     mkdir -p "$WORK_DIR/check"
     tar -xzf "$WORK_DIR/panel.tar.gz" -C "$WORK_DIR/check" ./config/app.php config/app.php 2>/dev/null || true
@@ -1196,8 +1211,8 @@ restore_database() {
 cmd_backup() {
     start_logging backup
     section "Backup"
-    check_tools
     check_panel_dir
+    check_tools
     detect_webserver
     setup_database_access "$PANEL_DIR/.env"
     check_disk_space 0
@@ -1776,6 +1791,24 @@ default_timezone() {
     printf '%s' "${tz:-UTC}"
 }
 
+password_ok() { [[ ${#1} -ge 8 && $1 =~ [A-Z] && $1 =~ [a-z] && $1 =~ [0-9] ]]; }
+
+# Asks again until the password is strong enough. A weak --admin-password stops the run.
+ask_admin_password() {
+    local rule="The admin password needs at least 8 characters with upper and lower case letters and a number."
+    if [[ -n $ADMIN_PASSWORD ]]; then
+        password_ok "$ADMIN_PASSWORD" || die "$rule"
+        return 0
+    fi
+    while true; do
+        ask_secret ADMIN_PASSWORD "Admin password (leave empty to generate one)"
+        [[ -n $ADMIN_PASSWORD ]] || ADMIN_PASSWORD="$(random_password 20)"
+        password_ok "$ADMIN_PASSWORD" && return 0
+        warn "$rule Please try again."
+        ADMIN_PASSWORD=""
+    done
+}
+
 gather_panel_install() {
     section "Panel settings"
     [[ $WEBSERVER == auto ]] && WEBSERVER=""
@@ -1797,11 +1830,7 @@ gather_panel_install() {
     [[ $SSL_MODE == letsencrypt ]] && PANEL_SSL=1
     ask ADMIN_EMAIL "Admin email address (also used for Let's Encrypt)" "admin@${DOMAIN}"
     ask ADMIN_USER "Admin username" "admin"
-    ask_secret ADMIN_PASSWORD "Admin password (leave empty to generate one)"
-    [[ -n $ADMIN_PASSWORD ]] || ADMIN_PASSWORD="$(random_password 20)"
-    if ! [[ ${#ADMIN_PASSWORD} -ge 8 && $ADMIN_PASSWORD =~ [A-Z] && $ADMIN_PASSWORD =~ [a-z] && $ADMIN_PASSWORD =~ [0-9] ]]; then
-        die "The admin password needs at least 8 characters with upper and lower case letters and a number."
-    fi
+    ask_admin_password
     ask TIMEZONE "Timezone" "$(default_timezone)"
     [[ -n $DB_PASS_NEW ]] || DB_PASS_NEW="$(random_password 32)"
     if [[ -z $TELEMETRY ]]; then
@@ -1833,10 +1862,6 @@ install_panel_packages() {
     ensure_php_repo "$TARGET_PHP"
 
     if [[ $OS_ID == debian && $OS_VER == 12 ]]; then
-        if [[ ! -f /etc/apt/sources.list.d/redis.list ]]; then
-            curl -fsSL https://packages.redis.io/gpg | gpg --dearmor --yes -o /usr/share/keyrings/redis-archive-keyring.gpg
-            echo "deb [signed-by=/usr/share/keyrings/redis-archive-keyring.gpg] https://packages.redis.io/deb $(lsb_release -cs) main" >/etc/apt/sources.list.d/redis.list
-        fi
         if ! ls /etc/apt/sources.list.d/mariadb* >/dev/null 2>&1; then
             curl -LsS https://r.mariadb.com/downloads/mariadb_repo_setup | bash
         fi
@@ -2096,7 +2121,7 @@ download_wings() {
     make_work_dir
     tmp="$WORK_DIR/wings"
     info "Downloading Wings ${WINGS_RELEASE} (${arch}) ..."
-    curl -fL --retry 3 --progress-bar -o "$tmp" "$url"
+    download "$tmp" "$url"
     chmod 0755 "$tmp"
     "$tmp" version >/dev/null 2>&1 || die "The downloaded Wings binary does not run."
 }
@@ -2345,8 +2370,8 @@ print_warnings() {
 update_panel() {
     local major min_php intl=1 pending seed="$SEED_EGGS"
     section "Panel update checks"
-    check_tools
     check_panel_dir
+    check_tools
     [[ $CURRENT_VERSION =~ ^v?([12])\. ]] || die "Cannot tell the panel version ('${CURRENT_VERSION}'). Update it by hand."
     major="${BASH_REMATCH[1]}"
     ok "Panel version: ${CURRENT_VERSION}"
@@ -2481,8 +2506,8 @@ upgrade_preflight() {
     local pending
     section "Pre-flight checks"
     check_os
-    check_tools
     check_panel_dir
+    check_tools
     if [[ $CURRENT_VERSION =~ ^v?2\. ]]; then
         die "This panel already runs ${CURRENT_VERSION}. To get the newest 2.x release use: $SELF update panel"
     fi
